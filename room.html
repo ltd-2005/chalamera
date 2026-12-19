@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--include:head-->
+<title>Room | Hotel Chalamera</title>
+</head>
+<body data-page="room">
+<!--include:header-->
+<main>
+  <section class="room-hero">
+    <script>
+      // Write the hero image at once so the page transition has a target to land on.
+      (function () {
+        var hero = { 'stueva-alba': 4, 'chesa-suite': 7, 'stalla-loft': 10, 'lai-suite': 13, 'piz-suite': 16 };
+        var slug = new URLSearchParams(location.search).get('r') || 'stueva-alba';
+        var n = hero[slug] || 4;
+        document.write('<img alt="" src="images/img-' + (n < 10 ? '0' : '') + n + '.jpg">');
+      })();
+    </script>
+    <p class="room-hero__no label"></p>
+    <a class="room-hero__close btn" href="rooms.html"><span class="btn__t" data-text="Close">Close</span></a>
+    <h1 class="room-hero__t serif"></h1>
+  </section>
+  <div id="room-rest"></div>
+</main>
+<!--include:footer-->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

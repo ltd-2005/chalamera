@@ -1,0 +1,124 @@
+// All copy, rooms and the 30-photo budget live here. Everything is invented.
+export const HOTEL = {
+  name: 'Chalamera',
+  full: 'Hotel Chalamera',
+  village: 'Chalamera',
+  region: 'Engadin, Graubünden, Switzerland',
+  altitude: '1,780 m',
+  tz: 'Europe/Zurich',
+  lead: 'A mountain post house from 1904, reopened as a hotel of 34 rooms above the Val Chalamera.',
+  phone: '+41 81 555 01 04',
+  mail: 'stay@chalamera.example',
+  address: 'Via Dals Pins 4, 7500 Chalamera, Switzerland',
+};
+
+// 30 photo slots. Files: public/images/img-NN.jpg (NN = id). ratio = w/h.
+export const PHOTOS = [
+  { id: 1, ratio: '16:9', where: 'Home hero poster', desc: 'The hotel at blue hour, long wooden facade with lit windows, snow on the roof, larch forest behind, empty terrace.' },
+  { id: 2, ratio: '4:5', where: 'Home welcome', desc: 'Detail of an old carved arvenholz (stone pine) door with a brass handle, soft side light.' },
+  { id: 3, ratio: '3:2', where: 'Home welcome', desc: 'A long hallway with whitewashed vaulted ceiling and worn flagstone floor, one window at the end.' },
+  // Rooms: 5 rooms x (hero 16:9, detail 4:5, detail 3:2) = ids 4-18
+  { id: 4, ratio: '16:9', where: 'Stüva Alba hero', desc: 'Pale pine-panelled bedroom, linen bed, window with snowy slope, morning light.', room: 'stueva-alba' },
+  { id: 5, ratio: '4:5', where: 'Stüva Alba detail', desc: 'Wool blanket folded on a wooden bench, grain visible.', room: 'stueva-alba' },
+  { id: 6, ratio: '3:2', where: 'Stüva Alba detail', desc: 'Stone-pine bathroom with a round copper tub.', room: 'stueva-alba' },
+  { id: 7, ratio: '16:9', where: 'Chesa Suite hero', desc: 'Two-storey suite living room with tiled stove, low sofa, tall window onto pines.', room: 'chesa-suite' },
+  { id: 8, ratio: '4:5', where: 'Chesa Suite detail', desc: 'Green glazed tile stove close up, warm glow.', room: 'chesa-suite' },
+  { id: 9, ratio: '3:2', where: 'Chesa Suite detail', desc: 'Writing desk by the window with a lamp and a pot of dried grasses.', room: 'chesa-suite' },
+  { id: 10, ratio: '16:9', where: 'Stalla Loft hero', desc: 'Converted barn loft, exposed timber beams, double-height glass wall, minimal bed.', room: 'stalla-loft' },
+  { id: 11, ratio: '4:5', where: 'Stalla Loft detail', desc: 'Weathered barn wood wall with a steel reading light.', room: 'stalla-loft' },
+  { id: 12, ratio: '3:2', where: 'Stalla Loft detail', desc: 'Concrete and oak washbasin, small window with a view of the meadow.', room: 'stalla-loft' },
+  { id: 13, ratio: '16:9', where: 'Lai Suite hero', desc: 'Corner suite facing a frozen mountain lake, pale curtains, low bed, mirror-like water.', room: 'lai-suite' },
+  { id: 14, ratio: '4:5', where: 'Lai Suite detail', desc: 'A glass of water on a stone sill, lake blurred behind.', room: 'lai-suite' },
+  { id: 15, ratio: '3:2', where: 'Lai Suite detail', desc: 'Freestanding stone bath beside the window, mist on the glass.', room: 'lai-suite' },
+  { id: 16, ratio: '16:9', where: 'Piz Suite hero', desc: 'Top-floor penthouse with a wide terrace, snow peaks at sunrise, simple wooden furniture.', room: 'piz-suite' },
+  { id: 17, ratio: '4:5', where: 'Piz Suite detail', desc: 'Sheepskin on a chair by a fireplace.', room: 'piz-suite' },
+  { id: 18, ratio: '3:2', where: 'Piz Suite detail', desc: 'Terrace table set for two with steaming cups, snow on the railing.', room: 'piz-suite' },
+  // Story, dining, spa
+  { id: 19, ratio: '3:2', where: 'Story', desc: 'Black and white archive style photo of a horse-drawn post coach outside the original 1904 building. No faces visible.' },
+  { id: 20, ratio: '4:5', where: 'Story', desc: 'Restoration detail: hands in gloves rubbing oil into an old beam. Hands only, no faces.' },
+  { id: 21, ratio: '16:9', where: 'Story', desc: 'Village rooftops in snow with the church spire and the valley beyond.' },
+  { id: 22, ratio: '3:2', where: 'Dining', desc: 'Cuschina dining room, long communal table, candles, low timber ceiling.' },
+  { id: 23, ratio: '4:5', where: 'Dining', desc: 'Plated dish of venison with pickled berries, dark ceramic, overhead.' },
+  { id: 24, ratio: '16:9', where: 'Spa', desc: 'Bogn spa pool in a stone cave, steam, one lamp, water still.' },
+  { id: 25, ratio: '3:2', where: 'Spa', desc: 'Stack of folded towels and a wooden bucket beside a sauna door.' },
+  // Strips (tall, 3:5)
+  { id: 26, ratio: '3:5', where: 'Strip: arrival', desc: 'Snowy path to the front door lit by a single lantern at dusk.' },
+  { id: 27, ratio: '3:5', where: 'Strip: slope', desc: 'Skier tracks fresh in powder on an empty slope, long shadows. No people.' },
+  { id: 28, ratio: '3:5', where: 'Strip: stove', desc: 'Flames in a green tiled stove, a kettle on top.' },
+  { id: 29, ratio: '3:5', where: 'Strip: lake', desc: 'Frozen lake with wind-swept snow patterns, distant peaks.' },
+  { id: 30, ratio: '3:5', where: 'Strip: night', desc: 'Starry sky above the dark roofline of the hotel, a few lit windows.' },
+];
+
+export const img = (n) => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(n).padStart(2, '0')}.jpg`;
+
+export const ROOMS = [
+  {
+    slug: 'stueva-alba', no: '01', name: ['Stüva', 'Alba'], size: '28 m²', guests: '2', bed: 'King bed', from: 'CHF 420',
+    tag: 'Pine-panelled double with a slope view',
+    lines: [
+      'Our smallest room is panelled in pale stone pine that smells of the forest after rain.',
+      'A deep window seat looks over the Val Chalamera, and the bathroom holds a round copper tub.',
+    ],
+    photos: [4, 5, 6],
+    facts: ['Stone pine panelling', 'Copper bathtub', 'Window seat', 'Morning sun'],
+  },
+  {
+    slug: 'chesa-suite', no: '02', name: ['Chesa', 'Suite'], size: '54 m²', guests: '2 to 3', bed: 'King bed and daybed', from: 'CHF 690',
+    tag: 'Two floors, a tiled stove, a quiet desk',
+    lines: [
+      'The original post master\'s apartment, with a green glazed stove that heats the whole floor.',
+      'Sleep upstairs under the beams, read downstairs by the window.',
+    ],
+    photos: [7, 8, 9],
+    facts: ['Tiled stove', 'Two floors', 'Writing desk', 'Pine view'],
+  },
+  {
+    slug: 'stalla-loft', no: '03', name: ['Stalla', 'Loft'], size: '62 m²', guests: '2', bed: 'Super-king bed', from: 'CHF 740',
+    tag: 'The old barn, turned into glass and timber',
+    lines: [
+      'We kept the hand-hewn beams and the hay door, and added a wall of glass toward the meadow.',
+      'It is the most open room in the house, and the quietest.',
+    ],
+    photos: [10, 11, 12],
+    facts: ['Double-height glass', 'Original beams', 'Oak and concrete bath', 'Meadow view'],
+  },
+  {
+    slug: 'lai-suite', no: '04', name: ['Lai', 'Suite'], size: '58 m²', guests: '2', bed: 'King bed', from: 'CHF 820',
+    tag: 'Corner suite above the lake',
+    lines: [
+      'Two walls of windows face the Lai da Chalamera, which freezes from December to April.',
+      'A stone bath sits beside the glass, so you can watch the weather from the water.',
+    ],
+    photos: [13, 14, 15],
+    facts: ['Lake view', 'Stone bath', 'Corner windows', 'Breakfast in room'],
+  },
+  {
+    slug: 'piz-suite', no: '05', name: ['Piz', 'Suite'], size: '96 m²', guests: '2 to 4', bed: 'Two king beds', from: 'CHF 1,350',
+    tag: 'The top floor with a terrace to the peaks',
+    lines: [
+      'The whole top floor, with a fireplace, a long terrace and sunrise on the three peaks.',
+      'Breakfast, a private sauna and a bottle of the village\'s own gentian spirit are included.',
+    ],
+    photos: [16, 17, 18],
+    facts: ['Private terrace', 'Fireplace', 'Private sauna', 'Sunrise on the peaks'],
+  },
+];
+
+export const STRIPS = [
+  { n: 26, title: 'Arrival', line: 'A lantern on the path, a door that opens before you knock.' },
+  { n: 27, title: 'First tracks', line: 'The lift opens at nine. The slope is yours until then.' },
+  { n: 28, title: 'The stove', line: 'Lit at six, still warm at midnight.' },
+  { n: 29, title: 'The lake', line: 'Frozen from December. You can walk across it by January.' },
+  { n: 30, title: 'Night sky', line: 'No streetlights in the whole valley.' },
+];
+
+export const MARQUEE_A = ['Stone pine', 'Tiled stoves', 'Slow breakfasts', 'Gentian spirit', 'Wool and linen', 'Copper baths'];
+export const MARQUEE_B = ['Skiing', 'Snowshoes', 'Frozen lake', 'Post bus', 'Alpine cheese', 'Night sky', 'Sledding'];
+
+export const NAV = [
+  ['index.html', 'Home'],
+  ['rooms.html', 'Rooms'],
+  ['story.html', 'Story'],
+  ['dining.html', 'Dining and spa'],
+  ['contact.html', 'Contact'],
+];

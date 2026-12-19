@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--include:head-->
+<title>Hotel Chalamera | A mountain post house in the Engadin</title>
+<meta name="description" content="Hotel Chalamera, 34 rooms in a restored 1904 post house at 1,780 m in the Swiss Engadin." />
+</head>
+<body data-page="home">
+<!--include:header-->
+<main>
+  <section class="hero">
+    <h1 class="hero__title serif">
+      <span class="l l1" data-lines>Waking up</span>
+      <span class="l l2" data-lines>Chalamera</span>
+      <span class="l l3" data-lines>above the clouds</span>
+    </h1>
+    <p class="hero__lead" data-fade="0.5">Hotel Chalamera is a restored mountain post house with 34 rooms, a stove in every lounge and the valley at the door. Engadin, Switzerland.</p>
+    <div class="hero__meta">
+      <span class="hero__clock"></span>
+      <span class="hero__count"></span>
+    </div>
+    <span class="hero__label">Rooms</span>
+    <div class="oval">
+      <canvas aria-label="Low-poly view of the valley"></canvas>
+      <span class="oval__cap"></span>
+    </div>
+    <a class="oval__go" href="rooms.html" aria-label="See all rooms">&rarr;</a>
+  </section>
+
+  <section class="section welcome">
+    <div class="section__head"><span class="label">Welcome</span><a class="link" href="story.html">Our story</a></div>
+    <div class="grid">
+      <p class="welcome__text" data-lines>In 1904 this was the last post stop before the pass. Today it is a quiet hotel of <b>thirty-four rooms</b>, one long table and a stove that is never allowed to go out.</p>
+      <div class="welcome__a ph ph--45" data-img data-photo="2"></div>
+      <div class="welcome__b ph ph--32" data-img data-photo="3"></div>
+      <p class="welcome__c" data-fade>Stone pine, wool, linen and slow mornings. Nothing here is in a hurry, except the post bus.</p>
+      <div class="welcome__cta" data-fade><a class="btn" href="story.html"><span class="btn__t" data-text="Read our story">Read our story</span></a></div>
+    </div>
+  </section>
+
+  <section class="section rooms">
+    <div class="section__head"><span class="label">Five rooms to begin with</span><a class="link" href="rooms.html">View all rooms</a></div>
+    <div class="rows" id="rows"></div>
+    <div class="peek" aria-hidden="true"></div>
+  </section>
+
+  <div data-theme-start>
+    <section class="section strips">
+      <div class="section__head"><span class="label">A day in Chalamera</span><span class="label strips__pos"></span></div>
+      <div class="strips__stage"><div class="strips__row"></div></div>
+      <div class="strips__cap">
+        <h2 class="strips__title serif"></h2>
+        <p class="strips__line"></p>
+        <div class="strips__ctrl"><button class="sq strips__prev" type="button" aria-label="Previous">&larr;</button><button class="sq strips__next" type="button" aria-label="Next">&rarr;</button></div>
+      </div>
+    </section>
+    <section class="marquees" aria-label="What the house offers">
+      <div class="mq serif" data-marquee aria-hidden="true"></div>
+      <div class="mq serif" data-marquee aria-hidden="true"></div>
+    </section>
+  </div>
+</main>
+<!--include:footer-->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

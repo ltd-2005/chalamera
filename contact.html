@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--include:head-->
+<title>Contact | Hotel Chalamera</title>
+</head>
+<body data-page="contact">
+<!--include:header-->
+<main>
+  <section class="page-head"><p class="label">Contact</p><h1 class="page-head__t" data-lines>Tell us when you would like to come up.</h1></section>
+  <form class="form" novalidate>
+    <label>Name<input type="text" name="name" autocomplete="off" /></label>
+    <label>Email<input type="email" name="email" autocomplete="off" /></label>
+    <label>Arrival<input type="text" name="arrival" placeholder="e.g. 14 February" autocomplete="off" /></label>
+    <label>Notes<textarea name="notes" rows="3"></textarea></label>
+    <div><button class="btn" type="submit"><span class="btn__t" data-text="Send request">Send request</span></button></div>
+  </form>
+  <section class="facts" style="margin-block:clamp(60px,9vw,140px)">
+    <div class="facts__row"><span>Address</span><span>Via Dals Pins 4, 7500 Chalamera, Switzerland</span></div>
+    <div class="facts__row"><span>Phone</span><span>+41 81 555 01 04</span></div>
+    <div class="facts__row"><span>Email</span><span>stay@chalamera.example</span></div>
+    <div class="facts__row"><span>Getting here</span><span>Post bus from the valley station at 09:12 and 14:12, stopping at the door.</span></div>
+  </section>
+  <div class="toast" role="status">This is a demo. No request was sent.</div>
+</main>
+<!--include:footer-->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
