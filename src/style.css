@@ -128,6 +128,9 @@ em, i { font-style: normal; }
 }
 .oval__go:hover { background: var(--accent); }
 .oval__cap { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; z-index: 2; color: #fff; font-size: 12px; text-transform: uppercase; mix-blend-mode: normal; text-shadow: 0 0 0 transparent; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .hero__lead { position: static; margin: 28px var(--m) 0; width: auto; max-width: 320px; }
+}
 @media (max-width: 900px) {
   .hero__title { font-size: clamp(28px, 9vw, 80px); }
   .hero__title .l2 { margin-left: 0; } .hero__title .l3 { margin-left: 0; }
