@@ -1,16 +1,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#EDE9E1" />
+<meta name="theme-color" content="#0F0E0C" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Hotel Chalamera" />
+<meta property="og:locale" content="en_CH" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:," />
-<!-- Paint the welcome cover before any script runs -->
+<!-- Paint the loading cover before any script runs. It plays on every load, reloads included. -->
 <style>
-  html{background:#EDE9E1;overflow-y:scroll}
+  html{background:#0F0E0C;overflow-y:scroll}
   html.is-welcome body{overflow:hidden}
-  .cover{position:fixed;inset:0;z-index:200;background:#0F0E0C;display:grid;place-items:center;color:#EDE9E1}
-  .cover__mark{font-family:'Bodoni Moda Variable',serif;font-size:clamp(34px,7vw,92px);letter-spacing:.02em;opacity:0}
+  .cover{position:fixed;inset:0;z-index:200;background:#0F0E0C;color:#EDE9E1}
   html:not(.is-welcome) .cover{display:none}
 </style>
-<script>
-  // First visit in this tab shows the welcome cover; later pages skip it.
-  if (!sessionStorage.getItem('ch-welcome')) document.documentElement.classList.add('is-welcome');
-</script>
+<script>document.documentElement.classList.add('is-welcome');</script>
+<noscript><style>.cover{display:none!important}html,body{background:#EDE9E1}html.is-welcome body{overflow:auto}[data-lines],[data-fade],[data-chars],[data-scrub]{visibility:visible!important;opacity:1!important}[data-img]{clip-path:none!important}.ph img{opacity:1!important}</style></noscript>

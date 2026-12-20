@@ -122,3 +122,38 @@ export const NAV = [
   ['dining.html', 'Dining and spa'],
   ['contact.html', 'Contact'],
 ];
+
+// Invented numbers for the charts and the map.
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const SNOW = [92, 118, 104, 61, 8, 0, 0, 0, 0, 14, 38, 70]; // cm on the valley floor
+export const OCC = [92, 96, 88, 54, 0, 62, 84, 90, 74, 58, 0, 81]; // % of rooms booked, 0 = closed
+export const TEMP = [[-12, -2], [-11, 0], [-8, 4], [-4, 8], [0, 13], [3, 17], [5, 20], [5, 19], [2, 15], [-1, 10], [-6, 3], [-10, -1]]; // [low, high] C
+export const SUN = [5.1, 6.4, 6.8, 6.5, 6.2, 7.0, 8.1, 7.6, 6.9, 5.6, 3.9, 4.2]; // hours a day
+export const STATS = [
+  { v: 1780, suffix: ' m', label: 'above the sea' },
+  { v: 34, suffix: '', label: 'rooms and suites' },
+  { v: 120, suffix: '', label: 'winters since 1904' },
+  { v: 300, suffix: '', label: 'days with sun' },
+];
+export const ROUTE = [
+  { name: 'Zürich', alt: 410, x: 150, y: 120, time: 'Start', note: 'Take the fast train south-east along the Walensee.' },
+  { name: 'Chur', alt: 585, x: 300, y: 310, time: '1 h 15', note: 'Change to the narrow-gauge line at platform 9.' },
+  { name: 'Tiefencastel', alt: 850, x: 520, y: 395, time: '2 h 00', note: 'The post bus waits across from the station.' },
+  { name: 'Chalamera', alt: 1780, x: 800, y: 270, time: '3 h 10', note: 'The bus stops at the door at 10:12 and 15:12.' },
+];
+export const GALLERY = [
+  { n: 24, title: 'Bogn', line: 'A pool kept at 34 degrees, one lamp.', v: 'iris', c: '1 / span 5', d: 0.06 },
+  { n: 22, title: 'Cuschina', line: 'One menu, one long table.', v: 'left', c: '7 / span 6', d: 0.12 },
+  { n: 26, title: 'The path', line: 'A lantern at dusk.', v: 'up', c: '2 / span 3', d: 0.2 },
+  { n: 12, title: 'Stalla washbasin', line: 'Concrete, oak and a meadow.', v: 'diamond', c: '6 / span 4', d: 0.04 },
+  { n: 21, title: 'The village', line: 'Roofs under snow, the spire beyond.', v: 'slit', c: '1 / span 7', d: 0.1 },
+  { n: 8, title: 'Green stove', line: 'Glazed tile, always warm.', v: 'up', c: '9 / span 4', d: 0.16 },
+  { n: 29, title: 'Frozen lake', line: 'Wind patterns in the snow.', v: 'right', c: '3 / span 4', d: 0.08 },
+  { n: 18, title: 'Terrace', line: 'Two cups, steam, snow on the rail.', v: 'iris', c: '8 / span 5', d: 0.14 },
+];
+
+export const ROOM_ITEMS = ROOMS.map((r) => ({
+  n: r.photos[0], title: r.name.join(' '), line: r.tag,
+  facts: [`${r.size}`, `${r.guests} guests`, r.bed, `From ${r.from} a night`],
+  href: `room.html?r=${r.slug}`, cta: 'Open the room',
+}));

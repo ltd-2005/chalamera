@@ -16,3 +16,10 @@ Live link: https://ltd-2005.github.io/chalamera/ (after Settings > Pages is set 
 - One light to dark shift on scroll (root class `is-dark`), kept dark through the footer.
 - Room photos grow from the tile into the room hero with cross-document View Transitions (Chrome and Edge; other browsers get a quick fade).
 - All buttons are decoys; the contact form shows a demo toast.
+
+## What is on the site
+
+- Home: a 3-second loading cover on every load (reloads included), a hero with letters that thicken near the pointer, ridge lines and a 3D valley that nudges with the pointer, a scrubbed manifesto, five room rows with letter scramble and a cursor-following preview, the one light-to-dark shift, a day strip carousel, a photo mosaic (each tile reveals in its own shape and opens in a viewer), animated charts (snow, bookings, temperatures, sun), a route map with a scroll-drawn route and elevation profile, marquees, and a footer wordmark that reacts to the pointer.
+- Rooms: tiles open the same viewer; the room page has spec bars. Story: timeline line and growth bars. Dining: a 24-hour day with a live marker. Contact: decoy form. 404 page.
+- All photos are placeholders: put real files in `public/images/img-01.jpg` to `img-30.jpg` (same names). `docs/image-prompts.md` has the prompts.
+- `npm run dev`, `npm run build`. Screenshot helpers are in `scripts/` (`shots2.mjs`, `flow.mjs`) and need a local `vite preview` on port 4173.
