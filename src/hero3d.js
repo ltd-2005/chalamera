@@ -95,7 +95,7 @@ export async function startHero(canvas) {
   const target = { ...MOODS[0] };
   const cur = { sky: new THREE.Color(MOODS[0].sky), sun: new THREE.Color(MOODS[0].sun), pos: new THREE.Vector3(...MOODS[0].pos), int: MOODS[0].int };
   const to = { sky: cur.sky.clone(), sun: cur.sun.clone(), pos: cur.pos.clone(), int: cur.int };
-  let scrollT = 0, scrollCur = 0;
+  let scrollT = 0, scrollCur = 0; const lookT = { x: 0, y: 0 }, lookC = { x: 0, y: 0 };
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -114,10 +114,11 @@ export async function startHero(canvas) {
     scrollCur += (scrollT - scrollCur) * 0.12;
     sky.copy(cur.sky); scene.fog.color.copy(cur.sky);
     sun.color.copy(cur.sun); sun.position.copy(cur.pos); sun.intensity = cur.int;
-    camera.position.set(1 + scrollCur * 3, 6.2 - scrollCur * 2, 19 - scrollCur * 7);
+    lookC.x += (lookT.x - lookC.x) * 0.06; lookC.y += (lookT.y - lookC.y) * 0.06;
+    camera.position.set(1 + scrollCur * 3 + lookC.x * 3.2, 6.2 - scrollCur * 2 - lookC.y * 1.6, 19 - scrollCur * 7);
     camera.lookAt(1, 2.4, -2);
     renderer.render(scene, camera);
-    const moving = colDist(cur.sky, to.sky) + colDist(cur.sun, to.sun) > 0.004 || Math.abs(scrollT - scrollCur) > 0.0005 || cur.pos.distanceTo(to.pos) > 0.01;
+    const moving = colDist(cur.sky, to.sky) + colDist(cur.sun, to.sun) > 0.004 || Math.abs(scrollT - scrollCur) > 0.0005 || cur.pos.distanceTo(to.pos) > 0.01 || Math.abs(lookT.x - lookC.x) + Math.abs(lookT.y - lookC.y) > 0.0005;
     need = moving;
     if (need) raf = requestAnimationFrame(frame);
   }
@@ -143,5 +144,6 @@ export async function startHero(canvas) {
       to.sky.set(mo.sky); to.sun.set(mo.sun); to.pos.set(...mo.pos); to.int = mo.int; kick();
     },
     scroll(t) { scrollT = Math.min(1, Math.max(0, t)); kick(); },
+    look(x, y) { lookT.x = x; lookT.y = y; kick(); },
   };
 }
