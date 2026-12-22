@@ -10,29 +10,26 @@
 <body data-page="home">
 <!--include:header-->
 <main id="main">
-  <section class="hero">
-    <svg class="hero__ridge" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <path data-depth="0.4" d="M-40 250 L110 214 L190 226 L300 176 L380 196 L470 130 L560 168 L650 96 L740 150 L820 112 L920 170 L1010 142 L1110 190 L1220 160 L1330 205 L1480 180" />
-      <path data-depth="0.9" d="M-40 290 L90 262 L180 276 L280 232 L400 262 L520 208 L610 240 L700 188 L810 236 L930 214 L1040 258 L1160 226 L1270 262 L1480 240" />
-      <path data-depth="1.5" d="M-40 318 L140 300 L260 308 L380 286 L520 304 L660 280 L800 300 L940 284 L1100 304 L1260 288 L1480 304" />
-    </svg>
-    <h1 class="hero__title serif">
-      <span class="l l1">Waking up</span>
-      <span class="l l2">Chalamera</span>
-      <span class="l l3">above the clouds</span>
-    </h1>
-    <p class="hero__lead" data-fade="0.5" data-depth="0.35">Hotel Chalamera is a restored mountain post house with 34 rooms, a stove in every lounge and the valley at the door. Engadin, Switzerland.</p>
-    <div class="hero__meta">
-      <span class="hero__clock"></span>
-      <span class="hero__count"></span>
+  <section class="hero" aria-label="Hotel Chalamera">
+    <div class="hero__stage">
+      <canvas class="hero__gl" aria-hidden="true"></canvas>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <h1 class="hero__title serif">
+        <span class="l l1">Waking up</span>
+        <span class="l l2">Chalamera</span>
+        <span class="l l3">above the clouds</span>
+      </h1>
+      <p class="hero__lead" data-depth="0.35">Hotel Chalamera is a restored mountain post house with 34 rooms, a stove in every lounge and the valley at the door. Engadin, Switzerland.</p>
+      <div class="hero__meta"><span class="hero__clock"></span><span class="hero__count"></span></div>
+      <div class="hero__pick" data-depth="0.7">
+        <a class="oval" href="room.html" aria-label="Open this room"><span class="oval__in"></span></a>
+        <span class="oval__cap"></span>
+        <button class="rb rb--dark oval__go" type="button" aria-label="Open this room"></button>
+      </div>
     </div>
-    <div class="oval" data-depth="0.7">
-      <canvas aria-label="Low-poly view of the valley"></canvas>
-      <span class="oval__cap"></span>
-    </div>
-    <a class="oval__go" href="rooms.html" aria-label="See all rooms">&rarr;</a>
   </section>
 
+  <div class="page">
   <section class="section welcome">
     <div class="section__head"><span></span><a class="link" href="story.html">Our story</a></div>
     <div class="grid">
@@ -40,7 +37,7 @@
       <div class="welcome__a ph ph--45" data-img data-v="up" data-photo="2"></div>
       <div class="welcome__b ph ph--32" data-img data-v="iris" data-photo="3"></div>
       <p class="welcome__c" data-fade>Stone pine, wool, linen and slow mornings. Nothing here is in a hurry, except the post bus.</p>
-      <div class="welcome__cta" data-fade><a class="btn" href="story.html"><span class="btn__t" data-text="Read our story">Read our story</span></a></div>
+      <div class="welcome__cta"><a class="rb rb--big" href="story.html" data-pop><span>Read<br />our story</span></a></div>
     </div>
   </section>
 
@@ -50,6 +47,10 @@
     <div class="peek" aria-hidden="true"></div>
   </section>
 
+  <section class="section index" aria-label="Find your way">
+    <div class="prows" id="index"></div>
+  </section>
+
   <div data-theme-start>
     <section class="section strips">
       <div class="section__head"><span></span><span class="label strips__pos"></span></div>
@@ -57,17 +58,17 @@
       <div class="strips__cap">
         <h2 class="strips__title serif"></h2>
         <p class="strips__line"></p>
-        <div class="strips__ctrl"><button class="sq strips__prev" type="button" aria-label="Previous">&larr;</button><button class="sq strips__next" type="button" aria-label="Next">&rarr;</button></div>
+        <div class="strips__ctrl"><button class="rb rb--s strips__prev" type="button" aria-label="Previous"></button><button class="rb rb--s strips__mode" type="button" aria-pressed="false"><span>Single</span></button><button class="rb rb--s strips__next" type="button" aria-label="Next"></button></div>
       </div>
     </section>
 
     <section class="section mosaic" id="mosaic">
-      <div class="section__head section__head--big"><h2 class="big serif" data-chars>The house in pictures</h2><a class="link" href="story.html">Our story</a></div>
+      <div class="section__head section__head--big"><h2 class="big serif" data-chars data-doodle>The house in pictures</h2><a class="link" href="gallery.html">All thirty</a></div>
       <div class="mosaic__grid grid"></div>
     </section>
 
     <section class="section numbers" id="numbers">
-      <div class="section__head section__head--big"><h2 class="big serif" data-chars>The mountain, in numbers</h2></div>
+      <div class="section__head section__head--big"><h2 class="big serif" data-chars data-doodle>The mountain, in numbers</h2></div>
       <div class="stats"></div>
       <div class="charts">
         <figure class="chart c-snow"><figcaption data-fade>Snow on the valley floor, centimetres</figcaption><div class="chart__box"></div></figure>
@@ -78,7 +79,7 @@
     </section>
 
     <section class="section route" id="route">
-      <div class="section__head section__head--big"><h2 class="big serif" data-chars>Three hours from Zürich</h2><a class="link" href="contact.html">How to arrive</a></div>
+      <div class="section__head section__head--big"><h2 class="big serif" data-chars data-doodle>Three hours from Zürich</h2><a class="link" href="contact.html">How to arrive</a></div>
       <div class="route__stage">
         <div class="map"><div class="map__box"></div></div>
         <div class="route__read"><span class="route__alt serif">410 m</span><span class="route__time">Zürich</span></div>
@@ -93,6 +94,7 @@
       <div class="mq serif" data-marquee aria-hidden="true"></div>
       <div class="mq serif" data-marquee aria-hidden="true"></div>
     </section>
+  </div>
   </div>
 </main>
 <!--include:footer-->

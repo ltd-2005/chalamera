@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { img, MARQUEE_A, MARQUEE_B } from './data.js';
+import * as ui from './ui.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const root = document.documentElement;
@@ -12,8 +13,10 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduced) root.classList.add('reduced');
 const page = document.body.dataset.page || 'home';
 
+ui.grain();
+
 /* ---------- nav state ---------- */
-$$('.nav a').forEach((a) => { if (a.dataset.nav === page || (page === 'room' && a.dataset.nav === 'rooms')) a.setAttribute('aria-current', 'page'); });
+$$('.nav a, .menu__list a').forEach((a) => { const to = a.getAttribute('href').replace('.html', '').replace('index', 'home'); if (to === page || (page === 'room' && to === 'rooms')) a.setAttribute('aria-current', 'page'); });
 
 /* ---------- smooth scroll: one clock for Lenis, ScrollTrigger and pointer effects ---------- */
 let lenis = null;
@@ -105,21 +108,25 @@ function splitChars(el) {
   el.classList.add('is-split');
   return chars;
 }
+// lines tip up from lying flat, hinged on their lower edge
+const FLIP = { yPercent: 70, rotationX: -96, transformPerspective: 900, transformOrigin: '50% 100%' };
+const RULED = '.row, .prow, .facts__row, .stat, .stops li, .growth__row, .day__row';
 function revealAll(scope = document) {
   const all = (s) => $$(s, scope).filter((e) => !e.dataset.rv);
   all('[data-lines]').forEach((el) => {
     el.dataset.rv = '1';
     const nodes = splitLines(el);
     if (reduced) { nodes.forEach((n) => n.parentElement.classList.add('is-open')); return; }
-    gsap.set(nodes, { yPercent: 112 });
-    const play = () => gsap.to(nodes, { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.07, onComplete: () => nodes.forEach((n) => n.parentElement.classList.add('is-open')) });
+    gsap.set(nodes, FLIP);
+    const play = () => gsap.to(nodes, { yPercent: 0, rotationX: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, onComplete: () => nodes.forEach((n) => n.parentElement.classList.add('is-open')) });
     ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: play });
   });
   all('[data-chars]').forEach((el) => {
     el.dataset.rv = '1';
-    const chars = splitChars(el); if (reduced) return;
-    gsap.set(chars, { yPercent: 118, rotate: 5 });
-    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(chars, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.022, onComplete: () => el.classList.add('is-open') }) });
+    const chars = splitChars(el); if (reduced) { el.classList.add('is-open'); if (el.hasAttribute('data-doodle')) ui.doodle(chars); return; }
+    gsap.set(chars, { ...FLIP, yPercent: 60 });
+    let line = -1, top = null; const at = chars.map((c) => { const y = c.parentElement.offsetTop; if (y !== top) { top = y; line++; } return line; });
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(chars, { yPercent: 0, rotationX: 0, duration: 1.2, ease: 'expo.out', stagger: (i) => at[i] * 0.14 + i * 0.008, onComplete: () => { el.classList.add('is-open'); if (el.hasAttribute('data-doodle')) ui.doodle(chars); } }) });
   });
   all('[data-scrub]').forEach((el) => {
     el.dataset.rv = '1';
@@ -127,11 +134,24 @@ function revealAll(scope = document) {
     gsap.set(words, { opacity: 0.14 });
     gsap.to(words, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 52%', scrub: 0.4 } });
   });
+  // small text: plain copy flips up line by line, anything with parts inside is wiped open from the left
   all('[data-fade]').forEach((el) => {
-    el.dataset.rv = '1'; if (reduced) return;
-    gsap.set(el, { opacity: 0, y: 24 });
-    ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: +el.dataset.fade || 0 }) });
+    el.dataset.rv = '1'; if (reduced) return; const delay = +el.dataset.fade || 0;
+    if (!el.children.length) {
+      const nodes = splitLines(el); gsap.set(nodes, FLIP);
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(nodes, { yPercent: 0, rotationX: 0, duration: 1, ease: 'expo.out', stagger: 0.07, delay, onComplete: () => { el.innerHTML = originals.get(el); } }) });
+    } else {
+      gsap.set(el, { clipPath: 'inset(-20% 100% -20% 0%)' });
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(el, { clipPath: 'inset(-20% -2% -20% 0%)', duration: 1.2, ease: 'expo.inOut', delay, onComplete: () => { el.style.clipPath = ''; } }) });
+    }
   });
+  // round buttons open like an iris
+  all('[data-pop]').forEach((el) => {
+    el.dataset.rv = '1'; if (reduced) return; gsap.set(el, { clipPath: 'circle(0% at 50% 50%)' });
+    ScrollTrigger.create({ trigger: el, start: 'top 94%', once: true, onEnter: () => gsap.to(el, { clipPath: 'circle(56% at 50% 50%)', duration: 1, ease: 'expo.inOut', onComplete: () => { el.style.clipPath = ''; } }) });
+  });
+  // hairlines draw across
+  all(RULED).forEach((el) => { el.dataset.rv = '1'; el.classList.add('rl'); if (reduced) { el.classList.add('is-drawn'); return; } ScrollTrigger.create({ trigger: el, start: 'top 96%', once: true, onEnter: () => el.classList.add('is-drawn') }); });
   all('[data-img]').forEach((el, k) => {
     el.dataset.rv = '1'; if (reduced) { el.style.clipPath = 'none'; return; }
     const v = CLIP[el.dataset.v] ? el.dataset.v : VARIANTS[k % VARIANTS.length]; const [from, to] = CLIP[v];
@@ -144,11 +164,15 @@ function revealAll(scope = document) {
   });
 }
 
-/* ---------- one smooth light to dark shift ---------- */
+/* ---------- one smooth light to dark shift, and a light header while a full-screen picture is behind it ---------- */
 function themeShift() {
-  const dark = $('[data-theme-start]') || $('.site-footer'); if (!dark) return;
-  const set = (st) => root.classList.toggle('is-dark', st.scroll() >= st.start - 1);
-  ScrollTrigger.create({ trigger: dark, start: 'top 55%', end: 'max', onUpdate: set, onRefresh: set });
+  let darkAt = 1e9, heroAt = -1; const shown = (q) => $$(q).find((e) => e.getClientRects().length);
+  const set = () => { root.classList.toggle('is-dark', scrollY >= darkAt); root.classList.toggle('is-hero', scrollY < heroAt); };
+  const measure = () => {
+    const d = shown('[data-theme-start]') || $('.site-footer'); darkAt = d ? d.getBoundingClientRect().top + scrollY - innerHeight * 0.55 : 1e9;
+    const r = shown('.room-hero'); heroAt = shown('.hero') ? innerHeight * 0.3 : r ? r.offsetHeight - 48 : -1; set();
+  };
+  ScrollTrigger.addEventListener('refresh', measure); lenis?.on('scroll', set); addEventListener('scroll', set, { passive: true }); measure();
 }
 
 /* ---------- marquees: fixed weight, scroll speed pushes them ---------- */
@@ -177,14 +201,16 @@ function marquees() {
   });
 }
 
-/* ---------- end of page: everything slides off, only the wordmark stays ---------- */
+/* ---------- end of page: the details slide off, the giant line and the round button stay ---------- */
 function endExit() {
-  const footer = $('.site-footer'); if (!footer || reduced) return;
-  const parts = $$('[data-exit]', footer);
-  const hdr = [[$('.logo'), -1, 0], [$('.nav'), 0, -1], [$('.site-header .btn'), 1, 0]].filter((p) => p[0]);
-  const tl = gsap.timeline({ scrollTrigger: { trigger: footer, start: 'top 22%', end: 'top -8%', scrub: 0.5 } });
-  parts.forEach((p, i) => tl.to(p, { yPercent: i ? 160 : -160, xPercent: i ? 0 : -30, ease: 'none', duration: 1 }, i * 0.08));
-  hdr.forEach(([el, dx, dy], i) => tl.to(el, { x: dx * 140 + 'vw', y: dy * 200, xPercent: dx * 40, ease: 'none', duration: 1 }, 0.1 + i * 0.04));
+  const footer = $('.site-footer'); if (!footer) return;
+  $('.footer__up', footer).addEventListener('click', () => (lenis ? lenis.scrollTo(0, { duration: 2.2 }) : scrollTo(0, 0)));
+  if (reduced) return;
+  const word = $('.footer__word', footer), pin = $('.footer__pin', footer);
+  const tl = gsap.timeline({ scrollTrigger: { trigger: footer, start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true } });
+  $$('[data-exit]', footer).forEach((p, i) => tl.to(p, { x: () => +p.dataset.exit * innerWidth, ease: 'power2.in', duration: 1 }, i * 0.07));
+  tl.to(word, { y: () => -(pin.offsetHeight - word.offsetHeight) / 2 + 40, ease: 'power1.inOut', duration: 1.2 }, 0.2);
+  [[$('.logo'), -60, 0], [$('.pill'), 0, -140], [$('.head__r'), 60, 0]].forEach(([el, x, y], i) => el && tl.to(el, { x: x + 'vw', y, ease: 'power2.in', duration: 0.9 }, 0.1 + i * 0.05));
 }
 
 /* ---------- loading cover: three seconds on every load, reloads included ---------- */
@@ -198,11 +224,18 @@ function welcome(heroReady, enter) {
   gsap.set(chars, { yPercent: reduced ? 0 : 118 });
   return new Promise((resolve) => {
     const open = () => {
-      const tl = gsap.timeline({ onComplete: () => { root.classList.remove('is-welcome'); lenis?.start(); ScrollTrigger.refresh(); resolve(); } });
+      // the entry gate waits behind the cover on the first visit to the home page
+      const gated = page === 'home' && !sessionStorage.getItem('ch-in');
+      if (gated) root.classList.add('is-gate');
+      const entered = gated ? ui.gate() : null;
+      const go = () => { enter?.(); revealAll(); };
+      const free = () => { root.classList.remove('is-gate'); lenis?.start(); ScrollTrigger.refresh(); resolve(); };
+      const tl = gsap.timeline({ onComplete: () => { root.classList.remove('is-welcome'); if (!gated) free(); } });
+      entered?.then(() => { go(); free(); });
       tl.to(mark, { yPercent: -50, opacity: 0, duration: 0.6, ease: 'expo.in' }, 0)
         .to([num, alt, $('.cover__ridge'), $('.cover__bar')], { opacity: 0, duration: 0.4 }, 0)
         .to(cover, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, 0.1)
-        .add(() => { enter?.(); revealAll(); }, 0.35);
+        .add(() => { if (!gated) go(); }, 0.35);
     };
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(() => {
       const start = performance.now(); const o = { v: 0 };
@@ -235,23 +268,26 @@ function curtain() {
 /* ---------- page modules ---------- */
 async function boot() {
   let heroReady = Promise.resolve(); let enter = null;
-  const fx = await import('./fx.js'); const viewer = await import('./viewer.js'); viewer.bindLenis(lenis);
+  ui.menu(lenis); ui.sound(); ui.roundButtons(); themeShift();
+  const fx = await import('./fx.js'); (await import('./grow.js')).bindGrow({ lenis, gsap, ScrollTrigger, content: () => { attachPhotos(); revealAll(); } }); const viewer = await import('./viewer.js'); viewer.bindLenis(lenis);
   if (page === 'home') {
     const m = await import('./home.js');
     heroReady = m.initHome({ lenis, gsap, ScrollTrigger, fx }); enter = m.enterHero;
   }
+  if (page === 'gallery') (await import('./wall.js')).initWall();
   if (page === 'rooms') (await import('./rooms.js')).initRooms();
   if (page === 'room') (await import('./room.js')).initRoom({ gsap, ScrollTrigger });
+  if (page === 'story') ui.toc(ScrollTrigger, lenis);
   if (page === 'story' || page === 'dining') (await import('./extras.js')).initExtras(page, { gsap, ScrollTrigger });
   if (page === 'contact') initForm();
   attachPhotos();
   await welcome(heroReady, enter);
-  themeShift(); fx.pointerFx(); marquees(); endExit(); curtain();
-  const word = $('.footer__word'); if (word && !reduced) fx.kinetic(word, { from: 400, to: 900, radius: 360 });
+  fx.pointerFx(); marquees(); endExit(); curtain();
+  const word = $('.footer__word'); if (word && !reduced) fx.kinetic(word, { from: 200, to: 800, radius: 360 });
   // fonts change line breaks: re-split once they are ready, and on width changes
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   let w = innerWidth; let t;
-  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; $$('[data-lines].is-split').forEach((el) => { splitLines(el).forEach((n) => n.parentElement.classList.add('is-open')); }); } ScrollTrigger.refresh(); }, 250); });
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; $$('[data-lines].is-split').filter((el) => el.querySelector('.lm.is-open')).forEach((el) => { splitLines(el).forEach((n) => n.parentElement.classList.add('is-open')); }); } ScrollTrigger.refresh(); }, 250); });
 }
 
 function initForm() {

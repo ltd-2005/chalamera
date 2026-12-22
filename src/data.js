@@ -115,13 +115,6 @@ export const STRIPS = [
 export const MARQUEE_A = ['Stone pine', 'Tiled stoves', 'Slow breakfasts', 'Gentian spirit', 'Wool and linen', 'Copper baths'];
 export const MARQUEE_B = ['Skiing', 'Snowshoes', 'Frozen lake', 'Post bus', 'Alpine cheese', 'Night sky', 'Sledding'];
 
-export const NAV = [
-  ['index.html', 'Home'],
-  ['rooms.html', 'Rooms'],
-  ['story.html', 'Story'],
-  ['dining.html', 'Dining and spa'],
-  ['contact.html', 'Contact'],
-];
 
 // Invented numbers for the charts and the map.
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -152,8 +145,20 @@ export const GALLERY = [
   { n: 18, title: 'Terrace', line: 'Two cups, steam, snow on the rail.', v: 'iris', c: '8 / span 5', d: 0.14 },
 ];
 
-export const ROOM_ITEMS = ROOMS.map((r) => ({
-  n: r.photos[0], title: r.name.join(' '), line: r.tag,
-  facts: [`${r.size}`, `${r.guests} guests`, r.bed, `From ${r.from} a night`],
-  href: `room.html?r=${r.slug}`, cta: 'Open the room',
-}));
+// Gallery page: [photo, caption, group]
+export const WALL = [
+  [1, 'The house at blue hour', 'House'], [4, 'Stüva Alba', 'Rooms'], [26, 'The lantern', 'Valley'], [22, 'The long table', 'Table and spa'], [2, 'The pine door', 'House'],
+  [13, 'Lai Suite', 'Rooms'], [8, 'The green stove', 'Rooms'], [29, 'The frozen lake', 'Valley'], [24, 'Bogn', 'Table and spa'], [5, 'Wool on pine', 'Rooms'],
+  [3, 'The long hallway', 'House'], [10, 'Stalla Loft', 'Rooms'], [23, 'Venison, pickled berries', 'Table and spa'], [27, 'First tracks', 'Valley'], [16, 'Piz Suite', 'Rooms'],
+  [19, 'The post coach', 'House'], [12, 'Oak and concrete', 'Rooms'], [30, 'Night above the roof', 'Valley'], [7, 'Chesa Suite', 'Rooms'], [25, 'Towels and birch', 'Table and spa'],
+  [6, 'The copper tub', 'Rooms'], [20, 'Oil on an old beam', 'House'], [18, 'Two cups outside', 'Rooms'], [21, 'The village', 'Valley'], [14, 'Water on stone', 'Rooms'],
+  [28, 'Lit at six', 'House'], [9, 'The writing desk', 'Rooms'], [15, 'The stone bath', 'Rooms'], [11, 'Barn wood', 'Rooms'], [17, 'Sheepskin', 'Rooms'],
+];
+// Counted rows on the home page: two words that a photo pushes apart
+export const INDEX = [
+  { a: 'The', b: 'rooms', n: 5, photo: 10, href: 'rooms.html' },
+  { a: 'The', b: 'gallery', n: 30, photo: 3, href: 'gallery.html' },
+  { a: 'Our', b: 'story', n: 5, photo: 19, href: 'story.html' },
+  { a: 'Table', b: 'and spa', n: 2, photo: 24, href: 'dining.html' },
+  { a: 'Coming', b: 'up', n: 4, photo: 26, href: 'contact.html' },
+];

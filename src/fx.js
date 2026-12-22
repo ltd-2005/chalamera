@@ -1,5 +1,6 @@
 // Pointer-reactive effects shared across pages. Everything writes in one ticker pass.
 import gsap from 'gsap';
+import { stripes } from './pixel.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -8,7 +9,7 @@ export const pointer = { x: -9999, y: -9999, at: 0 };
 addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); }, { passive: true });
 
 /* Heading characters that thicken (or thin) with mouse proximity. Widths are fixed in em so nothing reflows. */
-export function kinetic(el, { from = 400, to = 900, radius = 280, lead = 0.14 } = {}) {
+export function kinetic(el, { from = 250, to = 800, radius = 280, lead = 0.14 } = {}) {
   const text = el.textContent.trim();
   el.textContent = '';
   const lm = document.createElement('span'); lm.className = 'lm';
@@ -84,8 +85,11 @@ export function pointerFx() {
     const t = e.target.closest?.('[data-cursor],[data-view]');
     cur.classList.toggle('is-on', !!t && t.hasAttribute('data-cursor'));
     cur.classList.toggle('is-view', !!t && t.hasAttribute('data-view'));
-    const row = e.target.closest?.('[data-cursor]');
-    if (row && peek) { peekImgs.forEach((im) => im.classList.toggle('is-on', im.dataset.room === row.dataset.room)); peek.classList.add('is-on'); } else peek?.classList.remove('is-on');
+    const row = e.target.closest?.('.row[data-cursor]');
+    if (row && peek) {
+      if (row !== sheen) { const im = peekImgs.find((x) => x.dataset.room === row.dataset.room); if (im) { peek.append(im); im.classList.add('is-on'); stripes(im, { from: sheen && sheen.compareDocumentPosition(row) & 2 ? -1 : 1 }); } }
+      peek.classList.add('is-on');
+    } else peek?.classList.remove('is-on');
     if (row && row !== sheen) { sheen = row; const n = $('.row__name', row); if (n) scramble(n); } else if (!row) sheen = null;
   });
   document.addEventListener('pointerleave', () => { cur.classList.remove('is-on', 'is-view'); peek?.classList.remove('is-on'); });
