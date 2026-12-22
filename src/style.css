@@ -446,14 +446,18 @@ html.is-viewing .cursor { z-index: 170; }
 
 /* ---------- two words with a photo between them, shown on hover ---------- */
 .prows { padding-inline: var(--m); } .prows--rooms { margin-bottom: clamp(80px, 12vw, 190px); }
-.prow { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: .12em; border-top: 1px solid var(--rule); padding-block: .1em .14em; font-size: clamp(46px, 10vw, 180px); font-weight: 220; line-height: 1; transition: color .2s; }
-.prow__in { display: flex; align-items: center; } .prow .w { white-space: nowrap; }
-.prow__p { position: relative; overflow: hidden; height: .72em; width: 1.28em; margin-inline: .16em; }
-.prow__p canvas { position: absolute; left: 50%; top: 0; width: 1.28em; height: 100%; margin-left: -.64em; opacity: 0; transition: opacity .16s; }
-.prow.is-on canvas { opacity: 1; transition: none; }
+.prow { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: .12em; border-top: 1px solid var(--rule); padding-block: .1em .14em; --fs: clamp(46px, 10vw, 180px); --part: calc(var(--fs) * .68); font-size: var(--fs); font-weight: 220; line-height: 1; transition: color .2s; }
+.prow__in { display: flex; align-items: center; } .prow .w { position: relative; z-index: 1; white-space: nowrap; }
+/* a normal word space at rest; pointing at the line moves the words apart (transforms only, so nothing else shifts) and the photo pops into the space */
+.prow__p { position: relative; height: .72em; width: .24em; }
+.prow__f { position: absolute; left: 50%; top: 0; width: 1.28em; height: 100%; margin-left: -.64em; opacity: 0; transform: scale(.2); transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .14s; }
+.prow__f canvas { display: block; width: 100%; height: 100%; }
+.prow .w, .prow__n { transition: transform .5s cubic-bezier(.22, 1, .36, 1), color .2s; }
+.prow.is-on .w:first-child { transform: translateX(calc(var(--part) * -1)); } .prow.is-on .w:last-child, .prow.is-on .prow__n { transform: translateX(var(--part)); }
+.prow.is-on .prow__f { opacity: 1; transform: none; transition: transform .5s cubic-bezier(.34, 1.45, .64, 1) .06s, opacity .1s .06s; }
 .prow:hover, .prow:focus-visible { color: var(--hl); }
-.prow__n { font: 400 14px var(--sans); letter-spacing: 0; margin-top: .9em; transition: color .2s; } .prow.is-on .prow__n { color: var(--hl); }
-@media (max-width: 560px) { .prow { font-size: 11.4vw; } .prow__n { margin-top: .3em; font-size: 12px; } }
+.prow__n { font: 400 14px var(--sans); letter-spacing: 0; margin-top: .9em; } .prow.is-on .prow__n { color: var(--hl); }
+@media (max-width: 560px) { .prow { --fs: 11.4vw; --part: calc(var(--fs) * .64); } .prow__n { margin-top: .3em; font-size: 12px; } }
 
 /* ---------- the photo that grows into a page ---------- */
 .grow { position: fixed; inset: 0; z-index: 130; overflow: hidden; background: #2a2723; } .grow img { width: 100%; height: 100%; object-fit: cover; }
