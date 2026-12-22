@@ -87,7 +87,13 @@ export const PICTURES = PHOTOS.filter((p) => !/^(tx|footer|door)-/.test(p.key));
 const BY_KEY = Object.fromEntries(PHOTOS.map((p) => [p.key, p]));
 export const photoOf = (key) => { const p = BY_KEY[key]; if (!p) throw new Error(`No photo called ${key}`); return p; };
 
-export const img = (key) => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(photoOf(key).id).padStart(2, '0')}.jpg`;
+// Every photo exists in three sizes (longest side): s 640, m 1280, l up to 2400
+export const LONG = { s: 640, m: 1280, l: 2400 };
+export const img = (key, size = 'l') => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(photoOf(key).id).padStart(2, '0')}-${size}.webp`;
+// where a tight crop should look, for photos whose subject is not in the middle
+const FOCUS = { 'night-roof': '50% 76%', lantern: '50% 46%', lake: '50% 34%', 'stove-fire': '50% 56%' };
+export const focusOf = (key) => FOCUS[key] || '50% 50%';
+export const ratioOf = (key) => { const [a, b] = photoOf(key).ratio.split(':'); return a / b; };
 
 export const ROOMS = [
   {

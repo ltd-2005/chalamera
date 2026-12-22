@@ -2,7 +2,8 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { img } from './data.js';
+import { photoOf } from './data.js';
+import { setPhoto, coverWidth } from './photo.js';
 import { scrollbar } from './scrollbar.js';
 import { marquees } from './marquee.js';
 import { footer } from './footer.js';
@@ -34,13 +35,18 @@ history.scrollRestoration = 'manual'; scrollTo(0, 0);
 scrollbar(lenis);
 
 /* ---------- image helpers: photos fade in only after decode ---------- */
-function photo(id, alt = '') {
+function photo(id, alt, width) {
   const im = new Image();
-  im.alt = alt; im.decoding = 'async'; im.src = img(id);
-  im.decode().then(() => im.classList.add('is-in')).catch(() => im.classList.add('is-in'));
-  return im;
+  im.alt = alt; im.decoding = 'async'; setPhoto(im, id, width);
+  const ready = im.decode().catch(() => {}).then(() => im.classList.add('is-in'));
+  return [im, ready];
 }
-const attachPhotos = () => $$('[data-photo]:not([data-done])').forEach((el) => { el.dataset.done = '1'; el.append(photo(el.dataset.photo, el.dataset.alt || '')); });
+// Photos load well before the scroll reaches them. Once the page is quiet the rest follow, three at a time.
+const attach = (el) => { if (el.dataset.done === '2') return null; el.dataset.done = '2'; near.unobserve(el); const [im, ready] = photo(el.dataset.photo, el.dataset.alt ?? (el.closest('a, button') ? '' : photoOf(el.dataset.photo).title), coverWidth(el, el.dataset.photo)); el.append(im); return ready; };
+const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) attach(e.target); }), { rootMargin: '150% 0px' });
+const attachPhotos = () => $$('[data-photo]:not([data-done])').forEach((el) => { el.dataset.done = '1'; near.observe(el); });
+const loadRest = async () => { const next = () => $('[data-photo][data-done="1"]'); await Promise.all([0, 1, 2].map(async () => { for (let el = next(); el; el = next()) await attach(el); })); };
+addEventListener('load', () => setTimeout(loadRest, 2500));
 attachPhotos();
 // sections built after the first paint announce themselves
 document.addEventListener('ch:content', () => { attachPhotos(); revealAll(); });

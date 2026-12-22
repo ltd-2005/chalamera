@@ -1,4 +1,5 @@
 import { HOTEL, ROOMS, STRIPS, INDEX, img } from './data.js';
+import { setPhoto } from './photo.js';
 import { openRoom } from './grow.js';
 import { pushRow, wirePush } from './rooms.js';
 import { stripes } from './pixel.js';
@@ -15,7 +16,7 @@ export function initHome({ gsap, ScrollTrigger }) {
 
   // counted rows
   const index = $('#index');
-  index.innerHTML = INDEX.map((x) => pushRow({ ...x, count: x.n, src: img(x.photo) })).join('');
+  index.innerHTML = INDEX.map((x) => pushRow({ ...x, count: x.n, src: img(x.photo, 's') })).join('');
   wirePush(index);
 
   // clock in the hotel's time zone
@@ -35,7 +36,7 @@ export function initHome({ gsap, ScrollTrigger }) {
 
   // the oval cycles the five rooms; each slide brings its own light to the valley behind
   const oval = $('.oval'), oin = $('.oval__in'), go = $('.oval__go'), count = $('.hero__count'), cap = $('.oval__cap'); go.innerHTML = ARROW;
-  const imgs = ROOMS.map((r) => { const im = new Image(); im.alt = ''; im.src = img(r.photos[0]); return im; });
+  const imgs = ROOMS.map((r) => { const im = new Image(); im.alt = ''; return setPhoto(im, r.photos[0], 480); });
   let h3 = null, idx = 0;
   const slide = (first) => {
     count.textContent = `(${pad(idx + 1)}/${pad(ROOMS.length)})`; cap.textContent = ROOMS[idx].name.join(' '); oval.href = `room.html?r=${ROOMS[idx].slug}`; h3?.mood(idx);
@@ -72,8 +73,8 @@ export function initHome({ gsap, ScrollTrigger }) {
 function initStrips(gsap, reduced) {
   const box = $('.strips'), row = $('.strips__row'), mode = $('.strips__mode'), prev = $('.strips__prev'), next = $('.strips__next');
   prev.classList.add('ib--back'); prev.innerHTML = ARROW; next.innerHTML = ARROW;
-  row.innerHTML = STRIPS.map((s, i) => `<div class="strip" data-i="${i}" role="button" tabindex="0" aria-label="${s.title}"><img alt="" loading="lazy" decoding="async" src="${img(s.n)}"></div>`).join('');
-  const strips = $$('.strip', row); let active = -1;
+  row.innerHTML = STRIPS.map((s, i) => `<div class="strip" data-i="${i}" role="button" tabindex="0" aria-label="${s.title}"><img alt="" decoding="async"></div>`).join('');
+  const strips = $$('.strip', row); let active = -1; strips.forEach((s, i) => setPhoto(s.firstChild, STRIPS[i].n, 380));
   const title = $('.strips__title'), line = $('.strips__line'), pos = $('.strips__pos');
   // the selected strip stands in the middle of the screen, two neighbours on each side; the one that goes round the back fades in
   const n = strips.length, half = Math.floor(n / 2); const clamp = (a, v, b) => Math.max(a, Math.min(b, v)); const at = [];
@@ -101,7 +102,7 @@ function initStrips(gsap, reduced) {
   const pickOne = (i) => { set(i); auto(); };
   strips.forEach((s, i) => { s.addEventListener('click', () => pickOne(i)); s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickOne(i); } }); });
   prev.addEventListener('click', () => pickOne(active - 1)); next.addEventListener('click', () => pickOne(active + 1));
-  mode.addEventListener('click', () => { const on = box.classList.toggle('is-single'); mode.setAttribute('aria-pressed', on); const t = $('.btn__t', mode); t.textContent = t.dataset.text = on ? 'Show all five' : 'One at a time'; });
+  mode.addEventListener('click', () => { const on = box.classList.toggle('is-single'); mode.setAttribute('aria-pressed', on); strips.forEach((s) => { s.firstChild.sizes = on ? '100vw' : '380px'; }); const t = $('.btn__t', mode); t.textContent = t.dataset.text = on ? 'Show all five' : 'One at a time'; });
   new IntersectionObserver(([e]) => { if (e.isIntersecting) auto(); else clearInterval(timer); }, { threshold: 0.3 }).observe(box);
   set(0); addEventListener('resize', () => place(true));
 }

@@ -18,7 +18,7 @@ export function footer({ gsap, lenis, reduced }) {
     .fromTo(pegs, { clipPath: 'inset(110% -40% -5% -10%)' }, { clipPath: 'inset(0% -40% -5% -10%)', duration: 1, ease: 'power2.out', stagger: 0.16 }, 3.7)
     .fromTo('.foot__pegs', { '--sh': 0 }, { '--sh': innerWidth < 900 ? 1 : 0.45, duration: 1 }, 3.7).to('.foot__pegs', { '--sh': 0, duration: 1 }, 7)
     .to(pegs, { y: () => -innerHeight, duration: 1.1, ease: 'power2.in', stagger: 0.1 }, 6.7)
-    .fromTo(word, { y: () => innerHeight * 0.62 }, { y: 0, duration: 2, ease: 'power2.out' }, 7.7)
+    .fromTo(word, { y: () => innerHeight * 0.95 }, { y: 0, duration: 2, ease: 'power2.out' }, 7.7)
     .fromTo(up, { clipPath: 'inset(-10% 110% -30% -5%)' }, { clipPath: 'inset(-10% -10% -30% -5%)', duration: 0.7 }, 8.8).to({}, { duration: 0.5 }, 9.5);
   [['.logo', -60, 0], ['.pill', 0, -140], ['.head__r', 60, 0]].forEach(([q, x, y], i) => tl.to(q, { x: x + 'vw', y, ease: 'power2.in', duration: 0.9 }, 6.7 + i * 0.06));
   // a link reached by keyboard brings its part of the scene into view

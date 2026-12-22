@@ -8,7 +8,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "photos": "node scripts/photos.mjs",
-    "placeholders": "node scripts/placeholders.mjs",
     "textures": "node scripts/textures.mjs",
     "prompts": "node scripts/prompts.mjs"
   },
