@@ -25,13 +25,13 @@ export function footer({ gsap, lenis, reduced }) {
   foot.addEventListener('focusin', (e) => { if (!e.target.closest('.peg')) return; const y = foot.offsetTop + (foot.offsetHeight - innerHeight) * 0.52; if (Math.abs(scrollY - y) > innerHeight * 0.4) lenis ? lenis.scrollTo(y, { duration: 0.8 }) : scrollTo(0, y); });
 }
 
-function snow(c, gsap) {
-  const x = c.getContext('2d'); let w = 0, h = 0, live = false, t = 0; const N = innerWidth < 700 ? 60 : 130;
-  const flakes = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() ** 2 * 2.6, s: Math.random() * 6 })); const stars = Array.from({ length: 26 }, () => [Math.random(), Math.random() * 0.3, Math.random() * 6]);
+export function snow(c, gsap, { stars: withStars = true, amount = 1, active = () => true } = {}) {
+  const x = c.getContext('2d'); let w = 0, h = 0, live = false, t = 0; const N = Math.round((innerWidth < 700 ? 60 : 130) * amount);
+  const flakes = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() ** 2 * 2.6, s: Math.random() * 6 })); const stars = Array.from({ length: withStars ? 26 : 0 }, () => [Math.random(), Math.random() * 0.3, Math.random() * 6]);
   const size = () => { w = c.offsetWidth; h = c.offsetHeight; const d = Math.min(1.5, devicePixelRatio); c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); };
   size(); addEventListener('resize', size); new IntersectionObserver(([e]) => { live = e.isIntersecting; }).observe(c);
   gsap.ticker.add((_, dt) => {
-    if (!live || document.hidden) return; const k = Math.min(50, dt) / 1000; t += k; x.clearRect(0, 0, w, h); x.fillStyle = '#fff';
+    if (!live || document.hidden || !active()) return; const k = Math.min(50, dt) / 1000; t += k; x.clearRect(0, 0, w, h); x.fillStyle = '#fff';
     for (const [a, b, s] of stars) { x.globalAlpha = Math.max(0, Math.sin(t * 1.3 + s)) * 0.9; x.fillRect(a * w, b * h, 2, 2); }
     for (const f of flakes) { f.y += k * (0.022 + f.r * 0.02); f.x += Math.sin(t * 0.7 + f.s) * k * 0.012 + k * 0.006; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); } if (f.x > 1.02) f.x = -0.02; x.globalAlpha = 0.3 + f.r * 0.2; x.beginPath(); x.arc(f.x * w, f.y * h, f.r, 0, 7); x.fill(); }
   });
