@@ -1,4 +1,5 @@
 // Small canvas and clip helpers taken from the references: pixel blocks that sharpen, and a striped wipe.
+import { firstScreen } from './photo.js';
 import gsap from 'gsap';
 
 const cache = new Map();
@@ -55,7 +56,7 @@ export function hoverRows(rows) {
   const off = (r) => r.classList.remove('is-on');
   const touch = matchMedia('(hover: none)').matches; const io = touch && new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? on : off)(e.target)), { rootMargin: '-50% 0px -50% 0px' });
   rows.forEach((r) => {
-    preload(r.querySelector('canvas').dataset.src);
+    firstScreen.then(() => preload(r.querySelector('canvas').dataset.src));
     if (touch) { io.observe(r); return; }
     r.addEventListener('pointerenter', () => on(r)); r.addEventListener('pointerleave', () => { if (!r.matches(':focus-visible')) off(r); });
     r.addEventListener('focus', () => { if (r.matches(':focus-visible')) on(r); }); r.addEventListener('blur', () => { if (!r.matches(':hover')) off(r); });

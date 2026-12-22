@@ -1,5 +1,5 @@
 import { HOTEL, ROOMS, STRIPS, INDEX, img } from './data.js';
-import { setPhoto } from './photo.js';
+import { setPhoto, firstScreen } from './photo.js';
 import { openRoom } from './grow.js';
 import { pushRow, wirePush } from './rooms.js';
 import { swipe } from './pixel.js';
@@ -37,7 +37,7 @@ export function initHome({ gsap, ScrollTrigger }) {
 
   // the oval cycles the five rooms; each slide brings its own light to the house behind
   const oval = $('.oval'), oin = $('.oval__in'), go = $('.oval__go'), count = $('.hero__count'), cap = $('.oval__cap'); go.innerHTML = ARROW;
-  const imgs = ROOMS.map((r) => { const im = new Image(); im.alt = ''; return setPhoto(im, r.photos[0], 480); });
+  const imgs = ROOMS.map((r, i) => { const im = new Image(); im.alt = ''; const fill = () => setPhoto(im, r.photos[0], 480); if (i) firstScreen.then(fill); else fill(); return im; });
   let photo = null, idx = 0;
   const slide = (first) => {
     count.textContent = `(${pad(idx + 1)}/${pad(ROOMS.length)})`; cap.textContent = ROOMS[idx].name.join(' '); oval.href = `room.html?r=${ROOMS[idx].slug}`; photo?.mood(idx);
@@ -48,7 +48,7 @@ export function initHome({ gsap, ScrollTrigger }) {
   oval.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); openRoom(ROOMS[idx].slug, oval); });
   go.addEventListener('click', () => openRoom(ROOMS[idx].slug, oval));
 
-  const stage = $('.hero__stage'), canvas = $('.hero__gl');
+  const hero = $('.hero'), stage = $('.hero__stage'), canvas = $('.hero__gl');
   // the hero shrinks into a card while the page slides over it
   if (!reduced) gsap.fromTo(stage, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: () => `inset(${innerHeight * 0.13}px ${innerWidth * 0.09}px ${innerHeight * 0.13}px ${innerWidth * 0.09}px round 14px)`, ease: 'none', scrollTrigger: { trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } });
   heroParts = { chars, pick, rest, reduced, photo: null };
@@ -56,7 +56,7 @@ export function initHome({ gsap, ScrollTrigger }) {
     try {
       const { startHero } = await import('./hero.js');
       photo = await startHero(canvas); heroParts.photo = photo; photo.mood(idx); if (reduced) photo.still();
-      ScrollTrigger.create({ trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, onUpdate: (s) => { photo.scroll(s.progress); photo.pause(s.progress >= 1); } });
+      ScrollTrigger.create({ trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, onUpdate: (s) => { photo.scroll(s.progress); photo.pause(s.progress >= 1); hero.classList.toggle('is-covered', s.progress >= 1); } });
     } catch (e) {
       console.warn('plain hero photo shown:', e && e.message);
       const poster = new Image(); poster.alt = ''; poster.className = 'hero__gl'; poster.src = img('house-blue'); canvas.replaceWith(poster);
@@ -74,7 +74,7 @@ export function initHome({ gsap, ScrollTrigger }) {
 function initStrips(gsap, reduced) {
   const box = $('.strips'), row = $('.strips__row'), mode = $('.strips__mode'), prev = $('.strips__prev'), next = $('.strips__next');
   prev.classList.add('ib--back'); prev.innerHTML = ARROW; next.innerHTML = ARROW;
-  row.innerHTML = STRIPS.map((s, i) => `<div class="strip" data-i="${i}" role="button" tabindex="0" aria-label="${s.title}"><img alt="" decoding="async"></div>`).join('');
+  row.innerHTML = STRIPS.map((s, i) => `<div class="strip" data-i="${i}" role="button" tabindex="0" aria-label="${s.title}"><img alt="" decoding="async" loading="lazy"></div>`).join('');
   const strips = $$('.strip', row); let active = -1; strips.forEach((s, i) => setPhoto(s.firstChild, STRIPS[i].n, 380));
   const title = $('.strips__title'), line = $('.strips__line'), pos = $('.strips__pos');
   // the selected strip stands in the middle of the screen, two neighbours on each side; the one that goes round the back fades in

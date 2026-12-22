@@ -8,7 +8,7 @@ Live link: https://ltd-2005.github.io/chalamera/.
 `npm i && npm run dev`, build with `npm run build`.
 
 ## Swap in real assets
-- Pictures: exactly 50, listed in batch order in `src/data.js` (`PHOTOS`): 44 photos (`public/images/img-NN-{s,m,l}.webp`, three sizes; `src/photo.js` picks one), two footer layers, two footer shutters and two textures. Numbers come from the order of that list. Prompts: `docs/image-prompts.md`, rebuilt with `npm run prompts` from the list and `scripts/photo-briefs.mjs`.
+- Pictures: exactly 50, listed in batch order in `src/data.js` (`PHOTOS`): 44 photos (`public/images/img-NN-*`: AVIF in five sizes, WebP in three for older browsers; `src/photo.js` picks one), two footer layers, two footer shutters and two textures. Numbers come from the order of that list. Prompts: `docs/image-prompts.md`, rebuilt with `npm run prompts` from the list and `scripts/photo-briefs.mjs`.
 - Real pictures: put them in a folder and run `npm run photos -- <folder>` (`--trim` removes a plain border). A file is matched by the words in its name; the number in front is only for keeping track, and is used when the words are not recognised.
 - Hero model: put `chalet.glb` in `src/models/` and it replaces the low-poly placeholder chalet.
 - Strip videos: the five home strips use the photos named in `STRIPS`; swap the `<img>` in `src/home.js` for a muted looping `<video>` when clips exist.
@@ -27,3 +27,11 @@ Live link: https://ltd-2005.github.io/chalamera/.
 - Scrollbar (`src/scrollbar.js`): the browser's own bar is hidden and replaced, so no layer can make the page shift.
 - Backgrounds: tiles in `src/textures` (`npm run textures` rebakes them), footer picture in `src/footer`. Prompts for real versions: `docs/image-prompts.md`.
 - Checks: `scripts/flow.mjs` clicks through the site, `scripts/clip-audit.mjs` looks for cut-off text. Both need `vite preview` on port 4173.
+
+## Speed
+
+- Load order: the first screen's photos first, then those within a screen and a half, then the rest, nearest first. Frames show a 20-pixel preview (`src/tiny.js`) until their photo is in. The footer pictures and dark-section texture wait for the first screen.
+- `npm run photos -- <folder> --avif` remakes only the AVIF copies, `--previews` only the tiny previews.
+- `public/sw.js` keeps photos, textures and fonts on the visitor's disk. A photo replaced under the same name can show its old copy once within a day; raise `CACHE` there to avoid that.
+- `vite.config.js` lists the modules each page starts with (`FIRST`), so they load together with the main script.
+- Scroll: Lenis runs first on GSAP's ticker. While it glides, listeners read `lenis.animatedScroll`, never `scrollY`, which would force a layout.

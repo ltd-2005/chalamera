@@ -87,9 +87,14 @@ export const PICTURES = PHOTOS.filter((p) => !/^(tx|footer|door)-/.test(p.key));
 const BY_KEY = Object.fromEntries(PHOTOS.map((p) => [p.key, p]));
 export const photoOf = (key) => { const p = BY_KEY[key]; if (!p) throw new Error(`No photo called ${key}`); return p; };
 
-// Every photo exists in three sizes (longest side): s 640, m 1280, l up to 2400
-export const LONG = { s: 640, m: 1280, l: 2400 };
-export const img = (key, size = 'l') => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(photoOf(key).id).padStart(2, '0')}-${size}.webp`;
+// Longest side of each size, in pixels. WebP has three of them, AVIF all five
+export const LONG = { s: 640, k: 960, m: 1280, x: 1800, l: 2400 };
+export const img = (key, size = 'l', ext = format) => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(photoOf(key).id).padStart(2, '0')}-${size}.${ext}`;
+// AVIF where the browser can show it (about a third lighter), WebP otherwise. Pages wait for formatReady, a few milliseconds.
+export let format = 'webp';
+export const formatReady = typeof Image === 'undefined' ? Promise.resolve() : new Promise((res) => { const t = new Image(); t.onload = () => { if (t.width) format = 'avif'; res(); }; t.onerror = res;
+  t.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxhQr4='; });
+export const SIZES = { webp: ['s', 'm', 'l'], avif: ['s', 'k', 'm', 'x', 'l'] };
 // where a tight crop should look, for photos whose subject is not in the middle
 const FOCUS = { 'night-roof': '50% 76%', lantern: '50% 46%', lake: '50% 34%', 'stove-fire': '50% 56%' };
 export const focusOf = (key) => FOCUS[key] || '50% 50%';

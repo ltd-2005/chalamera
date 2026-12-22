@@ -1,10 +1,10 @@
 import { ROOMS } from './data.js';
-import { setPhoto } from './photo.js';
+import { setPhoto, preview } from './photo.js';
 import { openRoom, closeRoom, isGrown } from './grow.js';
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-export function initRoom(env) { renderRoom($('main'), new URLSearchParams(location.search).get('r'), env); }
+export function initRoom(env) { renderRoom($('main'), new URLSearchParams(location.search).get('r'), env); return $('.room-hero img').decode().catch(() => {}); }
 
 // Fills a <main> with one room. Used by room.html and by a tile that grows in place.
 export function renderRoom(main, slug, { gsap, ScrollTrigger }) {
@@ -15,7 +15,7 @@ export function renderRoom(main, slug, { gsap, ScrollTrigger }) {
   main.innerHTML = `<section class="room-hero"><a class="room-hero__close" href="rooms.html" aria-label="Close the room"><span></span><span></span></a><h1 class="room-hero__t serif"></h1></section><div class="room-rest"></div>`;
   const hero = $('.room-hero', main);
   $('.room-hero__close', hero).addEventListener('click', (e) => { if (isGrown()) { e.preventDefault(); e.stopPropagation(); closeRoom(); } });
-  const im = new Image(); im.alt = ''; im.decoding = 'async'; setPhoto(im, r.photos[0], 'full'); hero.prepend(im);
+  const im = new Image(); im.alt = ''; im.decoding = 'async'; im.fetchPriority = 'high'; preview(hero, r.photos[0]); setPhoto(im, r.photos[0], 'full'); hero.prepend(im);
   $('.room-hero__t', main).innerHTML = `<span class="l" data-chars>${r.name[0]}</span><span class="l" data-chars>${r.name[1]}</span>`;
   const bar = (v, max) => (v / max).toFixed(3);
   const guestsMax = Math.max(...r.guests.match(/\d/g).map(Number));

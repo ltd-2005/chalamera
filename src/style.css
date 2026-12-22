@@ -44,7 +44,7 @@ main { position: relative; z-index: 0; }
 .tx::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 160px), transparent); }
 .tx--check::before, body[data-page='dining'] main::before, body[data-page='contact'] main::before { background: url('./textures/check.webp') 50% 0 / 128px; }
 .site-footer::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .7s; } .is-dark .site-footer::before { opacity: 1; }
-.tx--wool::before, .site-footer::before { background: url('./textures/wool.webp') 0 0 / 440px; }
+.is-settled :is(.tx--wool, .site-footer)::before { background: url('./textures/wool.webp') 0 0 / 440px; }
 body[data-page='rooms'] main::before, body[data-page='room'] main::before, body[data-page='notfound'] main::before { background: url('./textures/pine.webp') 50% 0 / 1050px; }
 body:is([data-page='rooms'], [data-page='room'], [data-page='dining'], [data-page='contact'], [data-page='notfound']) main::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 200px), transparent); mask-image: linear-gradient(#000 calc(100% - 200px), transparent); }
 
@@ -70,7 +70,7 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 /* ---------- split lines: masks have room around the glyphs ---------- */
 .lm { display: block; overflow: hidden; padding: .22em .14em; margin: -.22em -.14em; }
 .lm.is-open { overflow: visible; }
-.li { display: block; will-change: transform; }
+.li { display: block; } .lm:not(.is-open) > .li { will-change: transform; }
 [data-lines] { visibility: hidden; }
 [data-lines].is-split { visibility: visible; }
 .no-js [data-lines] { visibility: visible; }
@@ -160,6 +160,8 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 .hero__stage { position: absolute; inset: 0; overflow: hidden; background: #24324a; color: #F6F2EA; }
 .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* the page has slid over the hero: nothing of it is drawn any more, its links stay reachable */
+.hero.is-covered :is(canvas, .hero__shade, .oval__in) { visibility: hidden; }
 .hero__shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(62vw 34svh at 50% 38%, rgba(12, 15, 24, .42), rgba(12, 15, 24, 0)), radial-gradient(max(60vw, 340px) 40svh at 0% 88%, rgba(12, 15, 24, .5), rgba(12, 15, 24, 0)), radial-gradient(60vw 46svh at 0% 100%, rgba(12, 15, 24, .82), rgba(12, 15, 24, 0)), linear-gradient(180deg, rgba(12, 15, 24, .5), rgba(12, 15, 24, .16) 55%, rgba(12, 15, 24, .42)); }
 .hero__title { position: absolute; left: 0; right: 0; top: 15svh; text-align: center; font-size: min(8.3vw, 19svh); white-space: nowrap; pointer-events: none; }
 .hero__title .l { display: block; }
@@ -204,10 +206,10 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 /* fine halftone screen over photos so they sit on the page */
 .ph::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.34), rgba(255,255,255,0) 46%); }
 .ph:hover::before, .mos__btn:hover .ph::before { opacity: 1; }
-.ph::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .18; background-image: radial-gradient(#000 .45px, transparent .55px); background-size: 4px 4px; mix-blend-mode: multiply; }
+.ph::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .18; background-image: radial-gradient(#000 .45px, transparent .55px); background-size: 4px 4px; }
 [data-img] { clip-path: inset(50%); }
 .no-js [data-img], .reduced [data-img] { clip-path: none; }
-[data-img] img { will-change: transform; }
+[data-img]:not(.is-done) img { will-change: transform; }
 
 /* ---------- strips (dark) ---------- */
 .strips { overflow: hidden; }
@@ -253,9 +255,9 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 .foot__shut { position: absolute; left: 50%; top: var(--wt); bottom: var(--wt); width: var(--ww); margin-left: calc(var(--ww) / -2); transform-style: preserve-3d; }
 .foot__shut i { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; }
 /* the picture is wider than the door by the hinge pins (--pin), which stick out over the wall */
-.foot__shut i::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--pin) * -1); right: 0; --pin: 9.1%; background: url('./footer/shutter-left.webp') 0 0 / 100% 100%; }
+.foot__shut i::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--pin) * -1); right: 0; --pin: 9.1%; background: 0 0 / 100% 100%; } .is-settled .foot__shut i::before { background-image: url('./footer/shutter-left.webp'); }
 .foot__shut i:first-child { left: 0; transform-origin: 0 50%; } .foot__shut i:last-child { right: 0; transform-origin: 100% 50%; }
-.foot__shut i:last-child::before { left: 0; right: calc(var(--pin) * -1); background-image: url('./footer/shutter-right.webp'); }
+.foot__shut i:last-child::before { left: 0; right: calc(var(--pin) * -1); } .is-settled .foot__shut i:last-child::before { background-image: url('./footer/shutter-right.webp'); }
 .foot__pegs { position: absolute; inset: 0; pointer-events: none; }
 .foot__pegs::before { content: ''; position: absolute; inset: 0; opacity: var(--sh, 0); background: linear-gradient(rgba(9, 14, 32, .55) 50%, transparent 80%); }
 .peg { position: absolute; left: calc(var(--m) + var(--x) * 23.5vw); height: calc(var(--h) * 1svh + 14svh); bottom: 24svh; padding-left: 16px; pointer-events: auto; font-size: 16px; line-height: 1.5; text-shadow: none; }

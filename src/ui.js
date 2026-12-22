@@ -16,8 +16,8 @@ export function menu(lenis) {
   const wide = () => innerWidth > 900;
   const size = () => { pill.style.width = (folded ? btn.offsetWidth : nav.scrollWidth) + 8 + 'px'; };
   const fold = (v) => { if (v === folded) return; folded = v; pill.classList.toggle('is-folded', v); nav.inert = v; btn.tabIndex = v ? 0 : -1; size(); };
-  const check = () => fold(!wide() || scrollY > innerHeight * 0.55);
-  check(); document.fonts.ready.then(size); addEventListener('resize', () => { check(); size(); }); addEventListener('scroll', check, { passive: true }); lenis?.on('scroll', check);
+  const check = (l) => fold(!wide() || (l?.animatedScroll ?? scrollY) > innerHeight * 0.55);
+  check(); document.fonts.ready.then(size); addEventListener('resize', () => { check(); size(); }); addEventListener('scroll', () => check(), { passive: true }); lenis?.on('scroll', (l) => { if (l.isScrolling === 'smooth') check(l); });
   const items = $$('.menu__list a, .menu__foot > *', panel);
   const clip = () => { const r = pill.getBoundingClientRect(), b = panel.getBoundingClientRect(); return `inset(${r.top - b.top}px ${b.right - r.right}px ${b.bottom - r.bottom}px ${r.left - b.left}px round 7px)`; };
   const toggle = (v) => {

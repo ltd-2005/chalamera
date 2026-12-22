@@ -34,7 +34,7 @@ export function depth(scope, sel = '[data-depth]', amount = 26) {
     items.forEach((el, i) => {
       const im = el.querySelector('img'); if (!im) return; const d = +el.dataset.depth, c = cur[i]; const tx = -nx * amount * d, ty = -ny * amount * d;
       c.x += (tx - c.x) * 0.08; c.y += (ty - c.y) * 0.08;
-      if (Math.abs(tx - c.x) + Math.abs(ty - c.y) > 0.05) { im.style.left = `calc(-4% + ${c.x.toFixed(1)}px)`; im.style.top = `calc(-4% + ${c.y.toFixed(1)}px)`; }
+      if (Math.abs(tx - c.x) + Math.abs(ty - c.y) > 0.05) im.style.translate = `${c.x.toFixed(1)}px ${c.y.toFixed(1)}px`;
     });
   });
 }
