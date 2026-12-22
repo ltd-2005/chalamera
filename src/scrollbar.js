@@ -2,9 +2,9 @@
 // every layer: loader, menu, viewer, growing rooms and page changes.
 export function scrollbar(lenis) {
   const bar = document.querySelector('.sbar'), thumb = bar.firstElementChild; const root = document.documentElement; let H = 0, h = 0, max = 1;
-  const place = () => { thumb.style.transform = `translateY(${(Math.min(1, Math.max(0, scrollY / max)) * (H - h)).toFixed(1)}px)`; };
+  const place = (l) => { const y = l?.animatedScroll ?? scrollY; thumb.style.transform = `translateY(${(Math.min(1, Math.max(0, y / max)) * (H - h)).toFixed(1)}px)`; };
   const measure = () => { H = bar.clientHeight; const full = document.body.scrollHeight; max = Math.max(1, full - innerHeight); h = Math.max(48, H * Math.min(1, innerHeight / full)); thumb.style.height = h + 'px'; place(); };
-  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); addEventListener('scroll', place, { passive: true, capture: true }); lenis?.on('scroll', place); measure();
+  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); addEventListener('scroll', () => place(), { passive: true, capture: true }); lenis?.on('scroll', (l) => { if (l.isScrolling === 'smooth') place(l); }); measure();
   const to = (y, now) => { if (lenis) { if (!lenis.isStopped) lenis.scrollTo(y, now ? { immediate: true } : { duration: 0.9 }); } else if (!root.matches('.is-welcome, .is-gate, .is-menu, .is-viewing')) scrollTo(0, y); };
   let grab = null;
   bar.addEventListener('pointerdown', (e) => {

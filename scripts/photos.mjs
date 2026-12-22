@@ -2,9 +2,9 @@
 // Files are matched by the words in their name (12-the-frozen-lake.jpg, the-frozen-lake.png) or, failing that, by the leading number.
 // Photos are cropped to their slot and saved in three sizes (never enlarged), cut-outs lose their magenta, textures become faint repeating overlays. --trim removes a plain border first.
 import sharp from 'sharp';
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { PHOTOS, LONG, img, ratioOf } from '../src/data.js';
+import { PHOTOS, LONG, SIZES, img, ratioOf } from '../src/data.js';
 
 const [folder, ...flags] = process.argv.slice(2); if (!folder) { console.error('Usage: npm run photos -- <folder> [--trim]'); process.exit(1); }
 const base = (f) => f.replace(/\.[^.]+$/, '').toLowerCase(); const plain = (f) => base(f).replace(/^\d+[-_ ]*/, '').replace(/[-_ ]+/g, '-');
@@ -34,9 +34,11 @@ async function texture(im, name, width, strength, tint) {
   await sharp(d, { raw: { width: w, height: h, channels: 4 } }).resize({ width, withoutEnlargement: true }).webp({ quality: 60, alphaQuality: 60 }).toFile(`src/textures/${name}.webp`); console.log(`${name}: ${w} x ${h}`);
 }
 
+const only = flags.includes('--avif'); // --avif: only (re)make the AVIF copies of the photos
 let done = 0;
-for (const p of PHOTOS) {
+for (const p of flags.includes('--previews') ? [] : PHOTOS) { // --previews: only remake src/tiny.js
   const f = find(p); if (!f) continue; used.add(f); const im = await open(join(folder, f));
+  if (only && /^(footer|door|tx)/.test(p.key)) continue;
   if (p.key === 'footer-far') await im.resize(2560, 1440, { fit: 'cover', withoutEnlargement: true }).webp({ quality: 84 }).toFile('src/footer/far.webp');
   else if (p.key === 'footer-near') await (await cutOut(im.resize(2560, 1440, { fit: 'cover', withoutEnlargement: true }))).webp({ quality: 84 }).toFile('src/footer/near.webp');
   else if (p.key.startsWith('door')) { const cut = await (await cutOut(im)).png().toBuffer(); await sharp(cut).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 20 }).resize({ height: 1500, withoutEnlargement: true }).webp({ quality: 84 }).toFile(`src/footer/shutter-${p.key.slice(5)}.webp`); }
@@ -44,8 +46,17 @@ for (const p of PHOTOS) {
   else if (p.key === 'tx-pine') await texture(im, 'pine', 1050, 1.3, [122, 78, 40]);
   else {
     const r = ratioOf(p.key), src = await im.toBuffer(), m = await sharp(src).metadata(); const long = Math.min(LONG.l, Math.max(m.width, m.height));
-    for (const s of ['s', 'm', 'l']) { const L = s === 'l' ? long : LONG[s]; const [w, h] = r > 1 ? [L, Math.round(L / r)] : [Math.round(L * r), L]; await sharp(src).resize(w, h, { fit: 'cover' }).webp({ quality: s === 'l' ? 80 : 82, effort: 5, smartSubsample: true }).toFile('public/' + img(p.key, s).replace(/^\.\//, '')); }
+    for (const s of only ? [] : SIZES.webp) { const L = s === 'l' ? long : LONG[s]; const [w, h] = r > 1 ? [L, Math.round(L / r)] : [Math.round(L * r), L]; await sharp(src).resize(w, h, { fit: 'cover' }).webp({ quality: s === 'l' ? 80 : 82, effort: 5, smartSubsample: true }).toFile('public/' + img(p.key, s).replace(/^\.\//, '')); }
+    for (const s of SIZES.avif) { const L = Math.min(long, LONG[s]); const [w, h] = r > 1 ? [L, Math.round(L / r)] : [Math.round(L * r), L]; await sharp(src).resize(w, h, { fit: 'cover' }).avif({ quality: 64, effort: 3, chromaSubsampling: '4:4:4' }).toFile('public/' + img(p.key, s, 'avif').replace(/^\.\//, '')); }
   }
   console.log(`${p.id}. ${p.title} <- ${f}`); done++;
 }
 console.log(`${done} of ${PHOTOS.length} placed. Not recognised: ${files.filter((f) => !used.has(f)).join(', ') || 'none'}`);
+
+// a 20-pixel preview of every photo, shown in its frame until the real one is in
+const tiny = {};
+for (const p of PHOTOS) {
+  const f = 'public/' + img(p.key, 's', 'webp').replace(/^\.\//, ''); if (/^(tx|footer|door)/.test(p.key) || !existsSync(f)) continue;
+  tiny[p.key] = (await sharp(f).resize(20, 20, { fit: 'inside' }).blur(0.6).webp({ quality: 45, effort: 6 }).toBuffer()).toString('base64');
+}
+writeFileSync('src/tiny.js', `// Made by npm run photos: a 20-pixel WebP of every photo\nexport const TINY = ${JSON.stringify(tiny, null, 1)};\n`);

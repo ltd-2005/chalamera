@@ -1,6 +1,7 @@
 // Full-screen photograph of the house at the top of the home page. Two pictures taken from the same spot, blue hour and noon,
 // are lit differently for each room slide; the windows light up one after another. It clears from pixel blocks when the page opens.
-import { img, photoOf } from './data.js';
+import { img, photoOf, format } from './data.js';
+import { firstScreen } from './photo.js';
 
 // day: 0 blue hour, 1 noon. tint and power colour the light. lamps: how brightly the windows glow
 const MOODS = [
@@ -33,9 +34,11 @@ void main(){
 }`;
 
 const load = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
+// decoded away from the main thread, so handing it to the graphics card does not hold a frame
+const bitmap = (im) => (self.createImageBitmap ? createImageBitmap(im).catch(() => im) : im);
 
 export async function startHero(canvas) {
-  const small = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(2, devicePixelRatio) < 1400; const size = small ? 'm' : 'l';
+  const px = Math.max(innerWidth, innerHeight * 16 / 9) * Math.min(2, devicePixelRatio); const size = px < 1400 ? 'm' : px < 2000 && format === 'avif' ? 'x' : 'l'; // the preload in index.html picks the same way
   const first = await load(img('house-blue', size));
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('no WebGL2');
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -46,7 +49,7 @@ export async function startHero(canvas) {
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   };
-  texture(0, first); gl.uniform1i(u.dusk, 0); gl.uniform1i(u.noon, 1); let noon = false;
+  texture(0, await bitmap(first)); gl.uniform1i(u.dusk, 0); gl.uniform1i(u.noon, 1); let noon = false;
 
   const cur = { day: 0, lamps: 1, tint: [...MOODS[0].tint], sweep: 0, scroll: 0 }; let to = MOODS[0], scrollT = 0, clear = 0, lit = false;
   let raf = 0, last = 0, visible = true, paused = false, dirty = true; const W = first.naturalWidth, H = first.naturalHeight;
@@ -71,7 +74,7 @@ export async function startHero(canvas) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; kick(); }).observe(canvas); document.addEventListener('visibilitychange', () => { dirty = true; kick(); });
   canvas.addEventListener('webglcontextlost', () => { const im = new Image(); im.alt = photoOf('house-blue').title; im.className = 'hero__gl'; im.src = first.src; canvas.replaceWith(im); });
   // the noon picture follows once the first one is on screen
-  load(img('house-day', size)).then((im) => { texture(1, im); noon = true; dirty = true; kick(); }).catch(() => {});
+  firstScreen.then(() => load(img('house-day', size))).then(bitmap).then((im) => { texture(1, im); noon = true; dirty = true; kick(); }).catch(() => {});
   return {
     mood(i) { to = MOODS[i % MOODS.length]; kick(); },
     scroll(t) { scrollT = Math.min(1, Math.max(0, t)); kick(); },

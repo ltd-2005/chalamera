@@ -2,8 +2,8 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { photoOf } from './data.js';
-import { setPhoto, coverWidth } from './photo.js';
+import { photoOf, formatReady } from './data.js';
+import { setPhoto, coverWidth, preview, firstScreen, firstScreenIs } from './photo.js';
 import { scrollbar } from './scrollbar.js';
 import { marquees } from './marquee.js';
 import { footer } from './footer.js';
@@ -17,6 +17,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduced) root.classList.add('reduced');
 const page = document.body.dataset.page || 'home';
 
+// asks for the two fonts by name: document.fonts.ready can settle before the browser has started on them, and lines would then break in the wrong places
+const fontsIn = Promise.all(['1em "Fraunces Variable"', '1em "Instrument Sans Variable"'].map((f) => document.fonts.load(f))).catch(() => {});
+
 /* ---------- nav state ---------- */
 $$('.nav a, .menu__list a').forEach((a) => { const to = a.getAttribute('href').replace('.html', '').replace('index', 'home'); if (to === page || (page === 'room' && to === 'rooms')) a.setAttribute('aria-current', 'page'); });
 
@@ -24,30 +27,43 @@ $$('.nav a, .menu__list a').forEach((a) => { const to = a.getAttribute('href').r
 let lenis = null;
 if (!reduced) {
   lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  lenis.on('scroll', (l) => { if (l.isScrolling === 'smooth') ScrollTrigger.update(); });
+  gsap.ticker.add((t) => lenis.raf(t * 1000), false, true); // first in the frame, before anything has written a style
+  ScrollTrigger.config({ ignoreMobileResize: true });
   gsap.ticker.lagSmoothing(0);
   // while Lenis glides, ScrollTrigger runs once per frame from lenis, not from native scroll too
-  window.addEventListener('scroll', (e) => { if (lenis.isScrolling) e.stopImmediatePropagation(); }, true);
+  window.addEventListener('scroll', (e) => { if (lenis.isScrolling === 'smooth') e.stopImmediatePropagation(); }, true);
 }
 lenis?.stop();
 history.scrollRestoration = 'manual'; scrollTo(0, 0);
 scrollbar(lenis);
 
 /* ---------- image helpers: photos fade in only after decode ---------- */
-function photo(id, alt, width) {
+function photo(id, alt, width, first) {
   const im = new Image();
-  im.alt = alt; im.decoding = 'async'; setPhoto(im, id, width);
+  im.alt = alt; im.decoding = 'async'; im.fetchPriority = first ? 'high' : 'low'; setPhoto(im, id, width);
   const ready = im.decode().catch(() => {}).then(() => im.classList.add('is-in'));
   return [im, ready];
 }
-// Photos load well before the scroll reaches them. Once the page is quiet the rest follow, three at a time.
-const attach = (el) => { if (el.dataset.done === '2') return null; el.dataset.done = '2'; near.unobserve(el); const [im, ready] = photo(el.dataset.photo, el.dataset.alt ?? (el.closest('a, button') ? '' : photoOf(el.dataset.photo).title), coverWidth(el, el.dataset.photo)); el.append(im); return ready; };
-const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) attach(e.target); }), { rootMargin: '150% 0px' });
-const attachPhotos = () => $$('[data-photo]:not([data-done])').forEach((el) => { el.dataset.done = '1'; near.observe(el); });
-const loadRest = async () => { const next = () => $('[data-photo][data-done="1"]'); await Promise.all([0, 1, 2].map(async () => { for (let el = next(); el; el = next()) await attach(el); })); };
-addEventListener('load', () => setTimeout(loadRest, 2500));
-attachPhotos();
+// The photos on the first screen load first and alone. Then come those within a screen and a half, and once the page is quiet
+// the rest follow, nearest first, three at a time.
+const attach = (el, first) => { if (el.dataset.done === '2') return null; el.dataset.done = '2'; near.unobserve(el); const [im, ready] = photo(el.dataset.photo, el.dataset.alt ?? (el.closest('a, button') ? '' : photoOf(el.dataset.photo).title), coverWidth(el, el.dataset.photo), first); el.append(im); return ready; };
+const away = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, r.top - innerHeight, -r.bottom); };
+const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) attach(e.target, !away(e.target)); }), { rootMargin: '150% 0px' });
+let started = false;
+const attachPhotos = () => { if (started) $$('[data-photo]:not([data-done])').forEach((el) => { el.dataset.done = '1'; preview(el, el.dataset.photo); near.observe(el); }); };
+function startPhotos(heroReady) {
+  $$('[data-photo]').forEach((el) => preview(el, el.dataset.photo));
+  const now = $$('[data-photo]').filter((el) => el.getClientRects().length && !away(el)).map((el) => attach(el, true));
+  firstScreenIs(Promise.race([Promise.all([heroReady, ...now]), new Promise((r) => setTimeout(r, 2500))]));
+  firstScreen.then(() => { started = true; root.classList.add('is-settled'); attachPhotos(); if (document.readyState === 'complete') setTimeout(loadRest, 1200); else addEventListener('load', () => setTimeout(loadRest, 1200), { once: true }); });
+}
+async function loadRest() {
+  if (navigator.connection?.saveData) return;
+  const next = () => $$('[data-photo][data-done="1"]').filter((el) => el.getClientRects().length).map((el) => [away(el), el]).sort((a, b) => a[0] - b[0])[0]?.[1];
+  await Promise.all([0, 1, 2].map(async () => { for (let el = next(); el; el = next()) await attach(el); }));
+  $$('img[loading="lazy"]').forEach((im) => { im.loading = 'eager'; });
+}
 // sections built after the first paint announce themselves
 document.addEventListener('ch:content', () => { attachPhotos(); revealAll(); });
 
@@ -167,7 +183,7 @@ function revealAll(scope = document) {
     gsap.set(el, { clipPath: from });
     ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => {
       const inner = $('img', el);
-      gsap.to(el, { clipPath: to, duration: 1.5, ease: 'expo.inOut', onComplete: () => { el.style.clipPath = 'none'; } });
+      gsap.to(el, { clipPath: to, duration: 1.5, ease: 'expo.inOut', onComplete: () => { el.style.clipPath = 'none'; el.classList.add('is-done'); } });
       if (inner) gsap.fromTo(inner, { scale: 1.28 }, { scale: 1, duration: 2, ease: 'expo.out' });
     } });
   });
@@ -176,12 +192,12 @@ function revealAll(scope = document) {
 /* ---------- one smooth light to dark shift, and a light header while a full-screen picture is behind it ---------- */
 function themeShift() {
   let darkAt = 1e9, heroAt = -1; const shown = (q) => $$(q).find((e) => e.getClientRects().length);
-  const set = () => { root.classList.toggle('is-dark', scrollY >= darkAt); root.classList.toggle('is-hero', scrollY < heroAt); };
+  const set = (l) => { const y = l?.animatedScroll ?? scrollY; root.classList.toggle('is-dark', y >= darkAt); root.classList.toggle('is-hero', y < heroAt); };
   const measure = () => {
     const d = shown('[data-theme-start]') || $('.site-footer'); darkAt = d ? d.getBoundingClientRect().top + scrollY - innerHeight * 0.55 : 1e9;
     const r = shown('.room-hero'); heroAt = shown('.hero') ? innerHeight * 0.3 : r ? r.offsetHeight - 48 : -1; set();
   };
-  ScrollTrigger.addEventListener('refresh', measure); lenis?.on('scroll', set); addEventListener('scroll', set, { passive: true }); measure();
+  ScrollTrigger.addEventListener('refresh', measure); lenis?.on('scroll', (l) => { if (l.isScrolling === 'smooth') set(l); }); addEventListener('scroll', () => set(), { passive: true }); measure();
 }
 
 /* ---------- loading cover: three seconds on a first load and on every reload ---------- */
@@ -208,7 +224,7 @@ function welcome(heroReady, enter) {
         .to(cover, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, 0.1)
         .add(() => { if (!gated) go(); }, 0.35);
     };
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+    Promise.race([fontsIn, new Promise((r) => setTimeout(r, 1200))]).then(() => {
       const start = performance.now(); const o = { v: 0 };
       if (reduced) { gsap.set(bar, { scaleX: 1 }); num.textContent = '100'; alt.textContent = '1,780 m'; } else {
         gsap.timeline()
@@ -225,7 +241,7 @@ function welcome(heroReady, enter) {
 
 /* ---------- between pages: a dark wipe closes over this page and opens on the next one, without the loader ---------- */
 async function arrive(heroReady, enter) {
-  const c = $('.curtain'); await Promise.race([Promise.all([heroReady, document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))]);
+  const c = $('.curtain'); await Promise.race([Promise.all([heroReady, fontsIn]), new Promise((r) => setTimeout(r, 1500))]);
   await new Promise((r) => {
     gsap.fromTo(c, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: reduced ? 0.01 : 0.7, ease: 'expo.inOut', onComplete: r });
     gsap.delayedCall(reduced ? 0 : 0.2, () => { enter?.(); revealAll(); });
@@ -248,23 +264,24 @@ function curtain() {
 async function boot() {
   let heroReady = Promise.resolve(); let enter = null;
   ui.menu(lenis); ui.sound(); themeShift();
-  const fx = await import('./fx.js'); (await import('./grow.js')).bindGrow({ lenis, gsap, ScrollTrigger, content: () => { attachPhotos(); revealAll(); } }); const viewer = await import('./viewer.js'); viewer.bindLenis(lenis);
+  const extra = { home: () => import('./home.js'), gallery: () => import('./wall.js'), rooms: () => import('./rooms.js'), room: () => import('./room.js'), story: () => import('./extras.js'), dining: () => import('./extras.js') }[page];
+  const [fx, grow, viewer, own] = await Promise.all([import('./fx.js'), import('./grow.js'), import('./viewer.js'), extra?.(), formatReady]);
+  grow.bindGrow({ lenis, gsap, ScrollTrigger, content: () => { attachPhotos(); revealAll(); } }); viewer.bindLenis(lenis);
   if (page === 'home') {
-    const m = await import('./home.js');
-    heroReady = m.initHome({ lenis, gsap, ScrollTrigger, fx }); enter = m.enterHero;
+    heroReady = own.initHome({ lenis, gsap, ScrollTrigger, fx }); enter = own.enterHero;
   }
-  if (page === 'gallery') (await import('./wall.js')).initWall();
-  if (page === 'rooms') (await import('./rooms.js')).initRooms();
-  if (page === 'room') (await import('./room.js')).initRoom({ gsap, ScrollTrigger });
+  if (page === 'gallery') own.initWall();
+  if (page === 'rooms') own.initRooms();
+  if (page === 'room') heroReady = own.initRoom({ gsap, ScrollTrigger });
   if (page === 'story') ui.toc(ScrollTrigger, lenis);
-  if (page === 'story' || page === 'dining') (await import('./extras.js')).initExtras(page, { gsap, ScrollTrigger });
+  if (page === 'story' || page === 'dining') own.initExtras(page, { gsap, ScrollTrigger });
   if (page === 'contact') initForm();
-  attachPhotos();
+  startPhotos(heroReady);
   marquees(lenis);
   await (root.classList.contains('is-welcome') ? welcome : arrive)(heroReady, enter);
   fx.pointerFx(lenis); footer({ gsap, lenis, reduced }); curtain();
   // fonts change line breaks: re-split once they are ready, and on width changes
-  document.fonts.ready.then(() => ScrollTrigger.refresh());
+  fontsIn.then(() => ScrollTrigger.refresh());
   let w = innerWidth; let t;
   addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; $$('[data-lines].is-split').filter((el) => el.querySelector('.lm.is-open')).forEach((el) => { splitLines(el).forEach((n) => n.parentElement.classList.add('is-open')); }); } ScrollTrigger.refresh(); }, 250); });
 }
@@ -279,3 +296,6 @@ function initForm() {
 }
 
 boot();
+
+// returning visitors get photos and fonts from their own disk (GitHub Pages asks again after ten minutes)
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
