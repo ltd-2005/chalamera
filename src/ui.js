@@ -1,4 +1,4 @@
-// Shell pieces: paper grain, menu pill, sound, round buttons, doodles on title letters, sticky list, entry gate.
+// Shell pieces: menu, sound, sticky list, entry gate.
 import gsap from 'gsap';
 import { HOTEL, img } from './data.js';
 import { sharpen, preload } from './pixel.js';
@@ -8,15 +8,6 @@ const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const reduced = () => root.classList.contains('reduced');
 export const ARROW = '<svg class="arw" viewBox="0 0 44 18" aria-hidden="true"><path d="M1.5 9.8C12 7.2 27 8 42 9M33 1.6c1.8 3.4 5 6.1 9 7.4-4.2.9-7.4 3.6-9.4 7.4"/></svg>';
-
-/* ---------- paper grain: baked once into a small tile, used as a background, never laid over the page ---------- */
-export function grain() {
-  const c = document.createElement('canvas'); c.width = c.height = 220; const x = c.getContext('2d'); const d = x.createImageData(220, 220);
-  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 0.5 ? 255 : 0; d.data[i + 3] = Math.random() * 15; }
-  x.putImageData(d, 0, 0); x.lineWidth = 0.6;
-  for (let i = 0; i < 46; i++) { const a = Math.random() * 6.3, px = Math.random() * 220, py = Math.random() * 220, l = 4 + Math.random() * 12; x.strokeStyle = `rgba(${i % 2 ? '90,70,50' : '255,255,255'},.10)`; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l, py + Math.sin(a) * l, px + Math.cos(a + 0.6) * l * 1.7, py + Math.sin(a + 0.6) * l * 1.7); x.stroke(); }
-  c.toBlob((b) => { if (b) root.style.setProperty('--grain', `url(${URL.createObjectURL(b)})`); });
-}
 
 /* ---------- menu: the white pill folds into "Menu" after the first screen, and opens a stacked list ---------- */
 export function menu(lenis) {
@@ -80,33 +71,6 @@ export function sound() {
   document.addEventListener('visibilitychange', () => { if (audio?.on) document.hidden ? audio.ac.suspend() : audio.ac.resume(); });
 }
 
-/* ---------- round buttons: the fill grows from the point where the pointer came in ---------- */
-export function roundButtons() {
-  const at = (e) => { const b = e.target.closest?.('.rb'); if (!b || b.contains(e.relatedTarget)) return; const r = b.getBoundingClientRect(); b.style.setProperty('--ex', `${e.clientX - r.left}px`); b.style.setProperty('--ey', `${e.clientY - r.top}px`); };
-  document.addEventListener('pointerover', at); document.addEventListener('pointerout', at);
-}
-
-/* ---------- doodles: small hand-drawn marks that settle on certain letters ---------- */
-const MARKS = {
-  A: ['M8 74 C22 52 38 30 51 10 C60 26 74 50 92 72 M8 74 c8-10 12 4 20-7 c7-9 12 6 20-6 c8-9 13 7 22-4 c8-7 12 6 22 15', 'cap'],
-  O: ['M50 62 a17 15 0 1 0 .4 0 M50 22 V6 M78 34 L90 22 M22 34 L10 22 M86 58 h13 M14 58 H1', 'top'],
-  U: ['M26 92 C10 74 42 62 26 44 C14 30 34 22 28 8 M54 92 C38 74 70 62 54 44 C42 30 62 22 56 8 M82 92 C66 74 98 62 82 44 C70 30 90 22 84 8', 'top'],
-  I: ['M50 96 C49 66 51 36 49 6 C64 2 74 18 92 9 C88 22 90 30 94 40 C78 47 66 32 50 41', 'top'],
-  R: ['M6 60 C18 34 34 32 48 56 C60 28 78 26 94 48 M62 22 C68 10 76 10 82 20 C87 11 93 11 98 18', 'top'],
-  E: ['M50 6 V94 M12 28 L88 72 M88 28 L12 72 M50 22 L38 10 M50 22 L62 10 M50 78 L38 90 M50 78 L62 90', 'top'],
-  H: ['M6 88 C22 30 36 30 50 62 C62 26 80 24 94 86 M24 52 l8 10 7-11 M64 46 l8 11 8-10', 'top'],
-};
-export function doodle(chars, max = 2) {
-  let used = 0; const seen = new Set();
-  chars.forEach((c, i) => {
-    const k = (c.dataset.c || c.textContent).toUpperCase(); if (used >= max || seen.has(k) || !MARKS[k] || (used && i - doodle._last < 3)) return;
-    seen.add(k); used++; doodle._last = i; c.classList.add('has-d');
-    c.insertAdjacentHTML('beforeend', `<svg class="dd dd--${MARKS[k][1]}" viewBox="0 0 100 100" aria-hidden="true"><path d="${MARKS[k][0]}" pathLength="1"/></svg>`);
-    const p = c.querySelector('.dd path'); if (reduced()) return;
-    gsap.fromTo(p, { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut', delay: used * 0.25, onComplete: () => { p.style.strokeDasharray = 'none'; } });
-  });
-}
-
 /* ---------- sticky list that follows the chapter on screen ---------- */
 export function toc(ScrollTrigger, lenis) {
   const box = $('.toc'); if (!box) return; const links = $$('a', box); const dot = $('.toc__dot', box);
@@ -126,7 +90,7 @@ export function gate() {
   g.innerHTML = `<div class="gate__in">
       <svg class="gate__sig" viewBox="0 0 320 110" aria-hidden="true"><path pathLength="1" d="M6 92 C40 78 58 34 84 14 C96 32 104 46 116 58 C126 44 134 34 146 26 C164 48 176 74 204 84 C176 92 150 78 128 88 C112 95 126 104 146 98 C188 86 236 92 314 70"/></svg>
       <p class="gate__t">A house above the clouds, with the stove already lit.</p>
-      <div class="gate__a"><button class="rb rb--light gate__enter" type="button"><span>Enter</span></button></div>
+      <div class="gate__a"><button class="btn btn--light btn--lg gate__enter" type="button"><span class="btn__t" data-text="Enter">Enter</span></button></div>
       <button class="gate__snd" type="button" data-sound aria-pressed="false"><span class="snd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__t">Turn on your sound</span></button>
     </div>
     <div class="film" hidden><div class="film__f"><canvas></canvas></div><p class="film__t"></p></div>

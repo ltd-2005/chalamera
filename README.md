@@ -20,7 +20,9 @@ Live link: https://ltd-2005.github.io/chalamera/.
 
 ## What is on the site
 
-- Home: 3-second loading cover on every load, entry gate with Skip and sound, full-screen 3D valley that clears from pixel blocks and shrinks under the page, oval that cycles the five rooms, manifesto, room rows with a striped image swap, counted rows that a photo pushes apart, strips, photo mosaic, charts, route map, two marquees.
-- Rooms: push-apart titles and tiles that grow into the room page. Gallery: 30 squares with filters and a full-screen viewer. Story: sticky chapter list. Dining: a 24-hour chart. Contact: demo form.
-- Shell (`src/ui.js`): menu pill, paper grain, round buttons, drawn marks on title letters. Pixel and stripe effects are in `src/pixel.js`.
-- `scripts/flow.mjs` and `scripts/shots2.mjs` need `vite preview` on port 4173.
+- Home: 3-second loading cover on a first load and on reloads (moving between pages uses a short wipe), entry gate once per tab, full-screen 3D valley that clears from pixel blocks on entry and then stays sharp, oval that cycles the five rooms, manifesto, counted rows with photos, strips, photo mosaic, four numbers, route map, three marquees.
+- Rooms: titles with photos between the words, tiles that grow into the room page. Gallery: 30 squares; filters dim the others in place. Story: sticky chapter list. Dining: a 24-hour chart. Contact: demo form. Every page has a marquee.
+- Footer (`src/footer.js`): shutters open, the view grows to full screen, details stand in the sky, then only the name is left.
+- Scrollbar (`src/scrollbar.js`): the browser's own bar is hidden and replaced, so no layer can make the page shift.
+- Backgrounds: tiles in `src/textures` (`npm run textures` rebakes them), footer picture in `src/footer`. Prompts for real versions: `docs/background-prompts.md`.
+- Checks: `scripts/flow.mjs` clicks through the site, `scripts/clip-audit.mjs` looks for cut-off text. Both need `vite preview` on port 4173.

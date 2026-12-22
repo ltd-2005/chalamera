@@ -15,8 +15,7 @@ export const growOnClick = (link, slug, from) => link.addEventListener('click', 
 export const pushRow = ({ a, b, href, src, count, slug = '' }) => `
   <a class="prow serif" href="${href}" data-slug="${slug}"><span class="prow__in"><span class="w">${a}</span><span class="prow__p"><canvas data-src="${src}"></canvas></span><span class="w">${b}</span></span>${count ? `<sup class="prow__n">(${count})</sup>` : ''}</a>`;
 export function wirePush(host) {
-  const rows = [...host.querySelectorAll('.prow')]; pushRows(rows);
-  rows.forEach((r) => r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') scramble(r); }));
+  const rows = [...host.querySelectorAll('.prow')]; pushRows(rows, scramble);
   return rows;
 }
 

@@ -40,16 +40,11 @@ export function stripes(el, { n = 7, duration = 0.8, from = 1, onComplete } = {}
   gsap.to(st, { v: 1, duration, ease: 'power3.inOut', onUpdate: draw, onComplete: () => { el.style.clipPath = 'none'; onComplete?.(); } });
 }
 
-/* Title rows that open a gap for a photo: hover on desktop, the row nearest the middle on touch. */
-export function pushRows(rows) {
-  const open = (row, on) => {
-    if (row.classList.contains('is-open') === on) return; row.classList.toggle('is-open', on);
-    const c = row.querySelector('canvas'); if (on && c) sharpen(c, c.dataset.src);
-  };
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    rows.forEach((r) => { preload(r.querySelector('canvas').dataset.src); r.addEventListener('pointerenter', () => open(r, true)); r.addEventListener('pointerleave', () => open(r, false)); r.addEventListener('focus', () => open(r, true)); r.addEventListener('blur', () => open(r, false)); });
-  } else {
-    const io = new IntersectionObserver((es) => es.forEach((e) => open(e.target, e.isIntersecting)), { rootMargin: '-46% 0px -46% 0px' });
-    rows.forEach((r) => io.observe(r));
-  }
+/* Title rows that open a gap for a photo as they scroll in. They open once and stay open, so nothing moves on hover. */
+export function pushRows(rows, onOpen) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add('is-open'); onOpen?.(e.target);
+    const c = e.target.querySelector('canvas'); sharpen(c, c.dataset.src, { duration: 1.3 });
+  }), { rootMargin: '0px 0px -22% 0px' });
+  rows.forEach((r) => { preload(r.querySelector('canvas').dataset.src); io.observe(r); });
 }

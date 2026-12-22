@@ -21,7 +21,7 @@ function build() {
       <p class="viewer__line"></p>
     </div>
     <button class="viewer__close" type="button" aria-label="Close"><span></span><span></span></button>
-    <div class="viewer__nav"><button class="rb rb--s rb--back" type="button" data-d="-1" aria-label="Previous">${ARROW}</button><span class="viewer__count"></span><button class="rb rb--s" type="button" data-d="1" aria-label="Next">${ARROW}</button></div>`;
+    <div class="viewer__nav"><button class="ib ib--back" type="button" data-d="-1" aria-label="Previous">${ARROW}</button><span class="viewer__count"></span><button class="ib" type="button" data-d="1" aria-label="Next">${ARROW}</button></div>`;
   document.body.append(root);
   $('.viewer__close').addEventListener('click', close);
   $('.viewer__bg').addEventListener('click', close);

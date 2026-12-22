@@ -6,9 +6,8 @@ import { renderRoom } from './room.js';
 let env = null; let home = null; // home: what to put back on close
 export const bindGrow = (e) => {
   env = e;
-  addEventListener('popstate', (ev) => { if (home && !ev.state?.room) closeRoom(true); else if (ev.state?.room) location.reload(); });
+  addEventListener('popstate', (ev) => { if (home && !ev.state?.room) closeRoom(true); else if (ev.state?.room) { sessionStorage.setItem('ch-nav', '1'); location.reload(); } });
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && home && !document.documentElement.classList.contains('is-menu')) closeRoom(); });
-  document.addEventListener('ch:layout', () => env.ScrollTrigger.refresh());
 };
 const reduced = () => document.documentElement.classList.contains('reduced');
 const inset = (r, rad) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${rad}px)`;
