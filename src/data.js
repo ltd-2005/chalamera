@@ -1,4 +1,4 @@
-// All copy, rooms and the 30-photo budget live here. Everything is invented.
+// All copy, rooms and the 50-picture budget live here. Everything is invented.
 export const HOTEL = {
   name: 'Chalamera',
   full: 'Hotel Chalamera',
@@ -12,44 +12,82 @@ export const HOTEL = {
   address: 'Via Dals Pins 4, 7500 Chalamera, Switzerland',
 };
 
-// 30 photo slots. Files: public/images/img-NN.jpg (NN = id). ratio = w/h.
-export const PHOTOS = [
-  { id: 1, ratio: '16:9', where: 'Home hero poster', desc: 'The hotel at blue hour, long wooden facade with lit windows, snow on the roof, larch forest behind, empty terrace.' },
-  { id: 2, ratio: '4:5', where: 'Home welcome', desc: 'Detail of an old carved arvenholz (stone pine) door with a brass handle, soft side light.' },
-  { id: 3, ratio: '3:2', where: 'Home welcome', desc: 'A long hallway with whitewashed vaulted ceiling and worn flagstone floor, one window at the end.' },
-  // Rooms: 5 rooms x (hero 16:9, detail 4:5, detail 3:2) = ids 4-18
-  { id: 4, ratio: '16:9', where: 'Stüva Alba hero', desc: 'Pale pine-panelled bedroom, linen bed, window with snowy slope, morning light.', room: 'stueva-alba' },
-  { id: 5, ratio: '4:5', where: 'Stüva Alba detail', desc: 'Wool blanket folded on a wooden bench, grain visible.', room: 'stueva-alba' },
-  { id: 6, ratio: '3:2', where: 'Stüva Alba detail', desc: 'Stone-pine bathroom with a round copper tub.', room: 'stueva-alba' },
-  { id: 7, ratio: '16:9', where: 'Chesa Suite hero', desc: 'Two-storey suite living room with tiled stove, low sofa, tall window onto pines.', room: 'chesa-suite' },
-  { id: 8, ratio: '4:5', where: 'Chesa Suite detail', desc: 'Green glazed tile stove close up, warm glow.', room: 'chesa-suite' },
-  { id: 9, ratio: '3:2', where: 'Chesa Suite detail', desc: 'Writing desk by the window with a lamp and a pot of dried grasses.', room: 'chesa-suite' },
-  { id: 10, ratio: '16:9', where: 'Stalla Loft hero', desc: 'Converted barn loft, exposed timber beams, double-height glass wall, minimal bed.', room: 'stalla-loft' },
-  { id: 11, ratio: '4:5', where: 'Stalla Loft detail', desc: 'Weathered barn wood wall with a steel reading light.', room: 'stalla-loft' },
-  { id: 12, ratio: '3:2', where: 'Stalla Loft detail', desc: 'Concrete and oak washbasin, small window with a view of the meadow.', room: 'stalla-loft' },
-  { id: 13, ratio: '16:9', where: 'Lai Suite hero', desc: 'Corner suite facing a frozen mountain lake, pale curtains, low bed, mirror-like water.', room: 'lai-suite' },
-  { id: 14, ratio: '4:5', where: 'Lai Suite detail', desc: 'A glass of water on a stone sill, lake blurred behind.', room: 'lai-suite' },
-  { id: 15, ratio: '3:2', where: 'Lai Suite detail', desc: 'Freestanding stone bath beside the window, mist on the glass.', room: 'lai-suite' },
-  { id: 16, ratio: '16:9', where: 'Piz Suite hero', desc: 'Top-floor penthouse with a wide terrace, snow peaks at sunrise, simple wooden furniture.', room: 'piz-suite' },
-  { id: 17, ratio: '4:5', where: 'Piz Suite detail', desc: 'Sheepskin on a chair by a fireplace.', room: 'piz-suite' },
-  { id: 18, ratio: '3:2', where: 'Piz Suite detail', desc: 'Terrace table set for two with steaming cups, snow on the railing.', room: 'piz-suite' },
-  // Story, dining, spa
-  { id: 19, ratio: '3:2', where: 'Story', desc: 'Black and white archive style photo of a horse-drawn post coach outside the original 1904 building. No faces visible.' },
-  { id: 20, ratio: '4:5', where: 'Story', desc: 'Restoration detail: hands in gloves rubbing oil into an old beam. Hands only, no faces.' },
-  { id: 21, ratio: '16:9', where: 'Story', desc: 'Village rooftops in snow with the church spire and the valley beyond.' },
-  { id: 22, ratio: '3:2', where: 'Dining', desc: 'Cuschina dining room, long communal table, candles, low timber ceiling.' },
-  { id: 23, ratio: '4:5', where: 'Dining', desc: 'Plated dish of venison with pickled berries, dark ceramic, overhead.' },
-  { id: 24, ratio: '16:9', where: 'Spa', desc: 'Bogn spa pool in a stone cave, steam, one lamp, water still.' },
-  { id: 25, ratio: '3:2', where: 'Spa', desc: 'Stack of folded towels and a wooden bucket beside a sauna door.' },
-  // Strips (tall, 3:5)
-  { id: 26, ratio: '3:5', where: 'Strip: arrival', desc: 'Snowy path to the front door lit by a single lantern at dusk.' },
-  { id: 27, ratio: '3:5', where: 'Strip: slope', desc: 'Skier tracks fresh in powder on an empty slope, long shadows. No people.' },
-  { id: 28, ratio: '3:5', where: 'Strip: stove', desc: 'Flames in a green tiled stove, a kettle on top.' },
-  { id: 29, ratio: '3:5', where: 'Strip: lake', desc: 'Frozen lake with wind-swept snow patterns, distant peaks.' },
-  { id: 30, ratio: '3:5', where: 'Strip: night', desc: 'Starry sky above the dark roofline of the hotel, a few lit windows.' },
+// The site uses exactly 50 different pictures: 44 photos, two layers of the footer view, its two shutters and two background textures.
+// Batches set the order and therefore the numbers. To renumber, move a line; nothing else holds a number.
+// Each entry: [key, ratio, caption]. The caption also gives the file its name. Prompt texts: scripts/photo-briefs.mjs.
+export const BATCHES = [
+  { name: 'The house after dark', photos: [
+    ['house-blue', '16:9', 'The house at blue hour'],
+    ['night-roof', '3:5', 'Night above the roof'],
+    ['lantern', '3:5', 'The lantern on the path'],
+    ['footer-far', '16:9', 'Footer valley at night'],
+    ['footer-near', '16:9', 'Footer foreground cut out'] ] },
+  { name: 'The house by day', photos: [
+    ['house-day', '16:9', 'A guest comes home at noon'],
+    ['bus-door', '16:9', 'The post bus at the door'],
+    ['village', '16:9', 'The village under snow'],
+    ['footprints', '16:9', 'Footprints to the snow line'],
+    ['summer', '3:2', 'The meadow in July'] ] },
+  { name: 'The winter valley', photos: [
+    ['first-tracks', '3:5', 'First tracks'],
+    ['lake', '3:5', 'The frozen lake'],
+    ['snowshoes', '3:2', 'Two on snowshoes'],
+    ['train', '3:2', 'The narrow-gauge train'] ] },
+  { name: 'Old photographs', photos: [
+    ['coach', '3:2', 'The post coach'],
+    ['old-bus', '3:2', 'The first post bus'] ] },
+  { name: 'Inside the old house', photos: [
+    ['pine-door', '4:5', 'The pine door'],
+    ['hallway', '3:2', 'The long hallway'],
+    ['keys', '4:5', 'Brass keys'],
+    ['lounge', '3:2', 'An hour by the window'],
+    ['stove-fire', '3:5', 'The stove lit at six'],
+    ['oil-beam', '4:5', 'Oil on an old beam'],
+    ['tiles', '3:2', 'Stove tiles on the floor'] ] },
+  { name: 'Stüva Alba', photos: [
+    ['alba-room', '16:9', 'Stüva Alba'],
+    ['alba-blanket', '4:5', 'Wool on pine'],
+    ['alba-tub', '3:2', 'The copper tub'] ] },
+  { name: 'Chesa Suite', photos: [
+    ['chesa-room', '16:9', 'Chesa Suite'],
+    ['chesa-stove', '4:5', 'The green stove'],
+    ['chesa-desk', '3:2', 'The writing desk'] ] },
+  { name: 'Stalla Loft', photos: [
+    ['stalla-room', '16:9', 'Stalla Loft'],
+    ['stalla-wall', '4:5', 'Barn wood'],
+    ['stalla-basin', '3:2', 'Oak and concrete'] ] },
+  { name: 'Lai Suite', photos: [
+    ['lai-room', '16:9', 'Lai Suite'],
+    ['lai-glass', '4:5', 'Water on stone'],
+    ['lai-bath', '3:2', 'The stone bath'] ] },
+  { name: 'Piz Suite', photos: [
+    ['piz-room', '16:9', 'Piz Suite'],
+    ['piz-chair', '4:5', 'Sheepskin by the fire'],
+    ['piz-terrace', '3:2', 'Two cups outside'] ] },
+  { name: 'The table', photos: [
+    ['long-table', '3:2', 'The long table'],
+    ['venison', '4:5', 'Venison and pickled berries'],
+    ['breakfast', '3:2', 'A slow breakfast'],
+    ['bread', '4:5', 'Bread at five'],
+    ['cheese', '4:5', 'Alpine cheese'] ] },
+  { name: 'The spa', photos: [
+    ['pool', '16:9', 'The pool in the rock'],
+    ['towels', '3:2', 'Towels and birch'],
+    ['robes', '3:2', 'Down to the water'] ] },
+  { name: 'Footer shutters and textures', photos: [
+    ['door-left', '9:16', 'Left footer shutter'],
+    ['door-right', '9:16', 'Right footer shutter'],
+    ['tx-wool', '1:1', 'Wool texture'],
+    ['tx-pine', '4:3', 'Stone pine texture'] ] },
 ];
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const PHOTOS = BATCHES.flatMap((b) => b.photos.map(([key, ratio, title]) => ({ key, ratio, title, batch: b.name, slug: slug(title) }))).map((p, i) => ({ id: i + 1, ...p }));
+// photos that hang on the site as pictures (the rest are footer layers, shutters and textures)
+export const PICTURES = PHOTOS.filter((p) => !/^(tx|footer|door)-/.test(p.key));
+const BY_KEY = Object.fromEntries(PHOTOS.map((p) => [p.key, p]));
+export const photoOf = (key) => { const p = BY_KEY[key]; if (!p) throw new Error(`No photo called ${key}`); return p; };
 
-export const img = (n) => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(n).padStart(2, '0')}.jpg`;
+export const img = (key) => `${import.meta.env?.BASE_URL ?? './'}images/img-${String(photoOf(key).id).padStart(2, '0')}.jpg`;
 
 export const ROOMS = [
   {
@@ -59,7 +97,7 @@ export const ROOMS = [
       'Our smallest room is panelled in <b>pale stone pine</b> that smells of <b class="hl">the forest after rain.</b>',
       'A deep window seat looks over the Val Chalamera, and the bathroom holds a round copper tub.',
     ],
-    photos: [4, 5, 6],
+    photos: ['alba-room', 'alba-blanket', 'alba-tub'],
     facts: ['Stone pine panelling', 'Copper bathtub', 'Window seat', 'Morning sun'],
   },
   {
@@ -69,7 +107,7 @@ export const ROOMS = [
       'The original post master\'s apartment, with <b class="hl">a green glazed stove</b> that heats the whole floor.',
       'Sleep upstairs under the beams, read downstairs by the window.',
     ],
-    photos: [7, 8, 9],
+    photos: ['chesa-room', 'chesa-stove', 'chesa-desk'],
     facts: ['Tiled stove', 'Two floors', 'Writing desk', 'Pine view'],
   },
   {
@@ -79,7 +117,7 @@ export const ROOMS = [
       'We kept the hand-hewn beams and the hay door, and added a wall of glass toward the meadow.',
       'It is the most open room in the house, <b class="hl">and the quietest.</b>',
     ],
-    photos: [10, 11, 12],
+    photos: ['stalla-room', 'stalla-wall', 'stalla-basin'],
     facts: ['Double-height glass', 'Original beams', 'Oak and concrete bath', 'Meadow view'],
   },
   {
@@ -89,7 +127,7 @@ export const ROOMS = [
       'Two walls of windows face the Lai da Chalamera, which freezes from December to April.',
       'A stone bath sits beside the glass, so you can <b class="hl">watch the weather from the water.</b>',
     ],
-    photos: [13, 14, 15],
+    photos: ['lai-room', 'lai-glass', 'lai-bath'],
     facts: ['Lake view', 'Stone bath', 'Corner windows', 'Breakfast in room'],
   },
   {
@@ -99,26 +137,26 @@ export const ROOMS = [
       'The whole top floor, with a fireplace, a long terrace and <b class="hl">sunrise on the three peaks.</b>',
       'Breakfast, a private sauna and a bottle of the village\'s own gentian spirit are included.',
     ],
-    photos: [16, 17, 18],
+    photos: ['piz-room', 'piz-chair', 'piz-terrace'],
     facts: ['Private terrace', 'Fireplace', 'Private sauna', 'Sunrise on the peaks'],
   },
 ];
 
 export const STRIPS = [
-  { n: 26, title: 'Arrival', line: 'A lantern on the path, a door that opens before you knock.' },
-  { n: 27, title: 'First tracks', line: 'The lift opens at nine. The slope is yours until then.' },
-  { n: 28, title: 'The stove', line: 'Lit at six, still warm at midnight.' },
-  { n: 29, title: 'The lake', line: 'Frozen from December. You can walk across it by January.' },
-  { n: 30, title: 'Night sky', line: 'No streetlights in the whole valley.' },
+  { n: 'lantern', title: 'Arrival', line: 'A lantern on the path, a door that opens before you knock.' },
+  { n: 'first-tracks', title: 'First tracks', line: 'The lift opens at nine. The slope is yours until then.' },
+  { n: 'stove-fire', title: 'The stove', line: 'Lit at six, still warm at midnight.' },
+  { n: 'lake', title: 'The lake', line: 'Frozen from December. You can walk across it by January.' },
+  { n: 'night-roof', title: 'Night sky', line: 'No streetlights in the whole valley.' },
 ];
 
 // Marquees by name: words, and the photos shown as small tiles between them (never people)
 export const MARQUEES = {
-  house: [['Stone pine', 'Tiled stoves', 'Slow breakfasts', 'Gentian spirit', 'Wool and linen', 'Copper baths'], [2, 8, 22, 3, 5, 6]],
-  valley: [['Skiing', 'Snowshoes', 'Frozen lake', 'Post bus', 'Night sky', 'Sledding'], [27, 21, 29, 26, 30, 1]],
-  stay: [['Come up', 'Stay a while', 'Take the post bus', 'Bring wool socks', 'Leave the car'], [26, 28, 21, 5, 27]],
-  rooms: [['Stüva Alba', 'Chesa Suite', 'Stalla Loft', 'Lai Suite', 'Piz Suite'], [4, 7, 10, 13, 16]],
-  table: [['Venison', 'Alpine cheese', 'Bread at five', 'Pickled berries', 'Warm water', 'One lamp'], [23, 22, 12, 28, 24, 25]],
+  house: [['Stone pine', 'Tiled stoves', 'Slow breakfasts', 'Gentian spirit', 'Wool and linen', 'Copper baths'], ['alba-blanket', 'chesa-stove', 'cheese', 'pine-door', 'keys', 'alba-tub']],
+  valley: [['Skiing', 'Snowshoes', 'Frozen lake', 'Post bus', 'Night sky', 'Sledding'], ['first-tracks', 'footprints', 'lake', 'lantern', 'night-roof', 'house-blue']],
+  stay: [['Come up', 'Stay a while', 'Take the post bus', 'Bring wool socks', 'Leave the car'], ['lantern', 'stove-fire', 'train', 'alba-blanket', 'village']],
+  rooms: [['Stüva Alba', 'Chesa Suite', 'Stalla Loft', 'Lai Suite', 'Piz Suite'], ['alba-room', 'chesa-room', 'stalla-room', 'lai-room', 'piz-room']],
+  table: [['Venison', 'Alpine cheese', 'Bread at five', 'Pickled berries', 'Warm water', 'One lamp'], ['venison', 'cheese', 'breakfast', 'towels', 'pool', 'hallway']],
 };
 
 
@@ -136,30 +174,37 @@ export const ROUTE = [
   { name: 'Chalamera', alt: 1780, x: 800, y: 270, time: '3 h 10', note: 'The bus stops at the door at 10:12 and 15:12.' },
 ];
 export const GALLERY = [
-  { n: 24, title: 'Bogn', line: 'A pool kept at 34 degrees, one lamp.', v: 'iris', c: '1 / span 5', d: 0.06 },
-  { n: 22, title: 'Cuschina', line: 'One menu, one long table.', v: 'left', c: '7 / span 6', d: 0.12 },
-  { n: 26, title: 'The path', line: 'A lantern at dusk.', v: 'up', c: '2 / span 3', d: 0.2 },
-  { n: 12, title: 'Stalla washbasin', line: 'Concrete, oak and a meadow.', v: 'diamond', c: '6 / span 4', d: 0.04 },
-  { n: 21, title: 'The village', line: 'Roofs under snow, the spire beyond.', v: 'slit', c: '1 / span 7', d: 0.1 },
-  { n: 8, title: 'Green stove', line: 'Glazed tile, always warm.', v: 'up', c: '9 / span 4', d: 0.16 },
-  { n: 29, title: 'Frozen lake', line: 'Wind patterns in the snow.', v: 'right', c: '3 / span 4', d: 0.08 },
-  { n: 18, title: 'Terrace', line: 'Two cups, steam, snow on the rail.', v: 'iris', c: '8 / span 5', d: 0.14 },
+  { n: 'pool', title: 'Bogn', line: 'A pool kept at 34 degrees, one lamp.', v: 'iris', c: '1 / span 5', d: 0.06 },
+  { n: 'long-table', title: 'Cuschina', line: 'One menu, one long table.', v: 'left', c: '7 / span 6', d: 0.12 },
+  { n: 'lantern', title: 'The path', line: 'A lantern at dusk.', v: 'up', c: '2 / span 3', d: 0.2 },
+  { n: 'stalla-basin', title: 'Stalla washbasin', line: 'Concrete, oak and a meadow.', v: 'diamond', c: '6 / span 4', d: 0.04 },
+  { n: 'village', title: 'The village', line: 'Roofs under snow, the spire beyond.', v: 'slit', c: '1 / span 7', d: 0.1 },
+  { n: 'chesa-stove', title: 'Green stove', line: 'Glazed tile, always warm.', v: 'up', c: '9 / span 4', d: 0.16 },
+  { n: 'lake', title: 'Frozen lake', line: 'Wind patterns in the snow.', v: 'right', c: '3 / span 4', d: 0.08 },
+  { n: 'piz-terrace', title: 'Terrace', line: 'Two cups, steam, snow on the rail.', v: 'iris', c: '8 / span 5', d: 0.14 },
+  { n: 'keys', title: 'Brass keys', line: 'One for every door, none of them alike.', v: 'diamond', c: '2 / span 3', d: 0.1 },
+  { n: 'snowshoes', title: 'The high path', line: 'Two hours up, forty minutes down.', v: 'left', c: '6 / span 6', d: 0.06 },
+  { n: 'lounge', title: 'The front room', line: 'A chair, a window, no clock.', v: 'slit', c: '1 / span 6', d: 0.12 },
+  { n: 'summer', title: 'July', line: 'The same slope, five months later.', v: 'right', c: '8 / span 5', d: 0.08 },
 ];
 
-// Gallery page: [photo, caption, group]
+// Gallery page: [photo, group]. The caption comes from the photo list. Mixed on purpose, so neighbours differ.
 export const WALL = [
-  [1, 'The house at blue hour', 'House'], [4, 'Stüva Alba', 'Rooms'], [26, 'The lantern', 'Valley'], [22, 'The long table', 'Table and spa'], [2, 'The pine door', 'House'],
-  [13, 'Lai Suite', 'Rooms'], [8, 'The green stove', 'Rooms'], [29, 'The frozen lake', 'Valley'], [24, 'Bogn', 'Table and spa'], [5, 'Wool on pine', 'Rooms'],
-  [3, 'The long hallway', 'House'], [10, 'Stalla Loft', 'Rooms'], [23, 'Venison, pickled berries', 'Table and spa'], [27, 'First tracks', 'Valley'], [16, 'Piz Suite', 'Rooms'],
-  [19, 'The post coach', 'House'], [12, 'Oak and concrete', 'Rooms'], [30, 'Night above the roof', 'Valley'], [7, 'Chesa Suite', 'Rooms'], [25, 'Towels and birch', 'Table and spa'],
-  [6, 'The copper tub', 'Rooms'], [20, 'Oil on an old beam', 'House'], [18, 'Two cups outside', 'Rooms'], [21, 'The village', 'Valley'], [14, 'Water on stone', 'Rooms'],
-  [28, 'Lit at six', 'House'], [9, 'The writing desk', 'Rooms'], [15, 'The stone bath', 'Rooms'], [11, 'Barn wood', 'Rooms'], [17, 'Sheepskin', 'Rooms'],
-];
+  ['house-blue', 'House'], ['alba-room', 'Rooms'], ['lantern', 'Valley'], ['long-table', 'Table and spa'], ['pine-door', 'House'],
+  ['lai-room', 'Rooms'], ['chesa-stove', 'Rooms'], ['snowshoes', 'Valley'], ['pool', 'Table and spa'], ['alba-blanket', 'Rooms'],
+  ['hallway', 'House'], ['stalla-room', 'Rooms'], ['venison', 'Table and spa'], ['first-tracks', 'Valley'], ['piz-room', 'Rooms'],
+  ['coach', 'House'], ['stalla-basin', 'Rooms'], ['night-roof', 'House'], ['bread', 'Table and spa'], ['chesa-room', 'Rooms'],
+  ['lake', 'Valley'], ['keys', 'House'], ['alba-tub', 'Rooms'], ['breakfast', 'Table and spa'], ['oil-beam', 'House'],
+  ['piz-terrace', 'Rooms'], ['village', 'Valley'], ['towels', 'Table and spa'], ['lai-glass', 'Rooms'], ['house-day', 'House'],
+  ['stove-fire', 'House'], ['train', 'Valley'], ['chesa-desk', 'Rooms'], ['cheese', 'Table and spa'], ['summer', 'Valley'],
+  ['lounge', 'House'], ['lai-bath', 'Rooms'], ['bus-door', 'House'], ['stalla-wall', 'Rooms'], ['robes', 'Table and spa'],
+  ['tiles', 'House'], ['piz-chair', 'Rooms'], ['footprints', 'Valley'], ['old-bus', 'House'],
+].map(([n, g]) => [n, photoOf(n).title, g]);
 // Counted rows on the home page: two words that a photo pushes apart
 export const INDEX = [
-  { a: 'The', b: 'rooms', n: 5, photo: 10, href: 'rooms.html' },
-  { a: 'The', b: 'gallery', n: 30, photo: 3, href: 'gallery.html' },
-  { a: 'Our', b: 'story', n: 5, photo: 19, href: 'story.html' },
-  { a: 'Table', b: 'and spa', n: 2, photo: 24, href: 'dining.html' },
-  { a: 'Coming', b: 'up', n: 4, photo: 26, href: 'contact.html' },
+  { a: 'The', b: 'rooms', n: 5, photo: 'stalla-room', href: 'rooms.html' },
+  { a: 'The', b: 'gallery', n: PICTURES.length, photo: 'hallway', href: 'gallery.html' },
+  { a: 'Our', b: 'story', n: 5, photo: 'coach', href: 'story.html' },
+  { a: 'Table', b: 'and spa', n: 2, photo: 'pool', href: 'dining.html' },
+  { a: 'Coming', b: 'up', n: 4, photo: 'lantern', href: 'contact.html' },
 ];

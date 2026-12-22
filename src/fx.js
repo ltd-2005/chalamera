@@ -7,25 +7,6 @@ export const fine = () => matchMedia('(hover: hover) and (pointer: fine)').match
 export const pointer = { x: -9999, y: -9999, at: 0 };
 addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); }, { passive: true });
 
-/* Letter scramble that resolves back to the real word, widths held so the row never jumps. */
-const GLYPHS = 'ABCDEGHILMNOPRSTUZ';
-export function scramble(root) {
-  const words = $$('.w', root); if (!words.length || document.documentElement.classList.contains('reduced')) return;
-  words.forEach((w) => { if (!w.dataset.o) w.dataset.o = w.textContent; w.style.minWidth = w.offsetWidth + 'px'; });
-  const t0 = performance.now(); const dur = 520;
-  cancelAnimationFrame(root._sc);
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / dur);
-    words.forEach((w) => {
-      const o = w.dataset.o;
-      w.textContent = [...o].map((c, i) => (i / o.length < k * 1.15 ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
-    });
-    if (k < 1) root._sc = requestAnimationFrame(step);
-    else words.forEach((w) => { w.textContent = w.dataset.o; w.style.minWidth = ''; });
-  };
-  root._sc = requestAnimationFrame(step);
-}
-
 /* "View" ring over photos and a soft light that glides over them. */
 export function pointerFx(lenis) {
   const cur = $('.cursor'); if (!cur || !fine()) return;

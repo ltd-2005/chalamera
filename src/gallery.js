@@ -1,11 +1,11 @@
 // Photo mosaic: every tile reveals in its own way, drifts at its own depth with the pointer, and opens in the viewer.
-import { GALLERY, PHOTOS, img } from './data.js';
+import { GALLERY, photoOf } from './data.js';
 import { openViewer } from './viewer.js';
 import { depth } from './fx.js';
 
 export function initMosaic() {
   const host = document.querySelector('.mosaic__grid'); if (!host) return;
-  const ratio = (n) => { const r = PHOTOS.find((p) => p.id === n)?.ratio || '3:2'; const [a, b] = r.split(':'); return `${a} / ${b}`; };
+  const ratio = (n) => { const [a, b] = photoOf(n).ratio.split(':'); return `${a} / ${b}`; };
   host.innerHTML = GALLERY.map((g, i) => `
     <figure class="mos" style="--c:${g.c}">
       <button class="mos__btn" type="button" data-view data-i="${i}" aria-label="Open ${g.title}">

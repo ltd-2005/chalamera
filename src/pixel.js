@@ -40,11 +40,16 @@ export function stripes(el, { n = 7, duration = 0.8, from = 1, onComplete } = {}
   gsap.to(st, { v: 1, duration, ease: 'power3.inOut', onUpdate: draw, onComplete: () => { el.style.clipPath = 'none'; onComplete?.(); } });
 }
 
-/* Title rows that open a gap for a photo as they scroll in. They open once and stay open, so nothing moves on hover. */
-export function pushRows(rows, onOpen) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add('is-open'); onOpen?.(e.target);
-    const c = e.target.querySelector('canvas'); sharpen(c, c.dataset.src, { duration: 1.3 });
-  }), { rootMargin: '0px 0px -22% 0px' });
-  rows.forEach((r) => { preload(r.querySelector('canvas').dataset.src); io.observe(r); });
+/* Title rows keep an open space between their words. The photo shows only while the row is pointed at (or reached by keyboard),
+   clearing quickly from pixel blocks. Touch screens have no hover, so there the row nearest the middle shows its photo. */
+export function hoverRows(rows) {
+  const on = (r) => { if (r.classList.contains('is-on')) return; r.classList.add('is-on'); const c = r.querySelector('canvas'); sharpen(c, c.dataset.src, { duration: 0.42, steps: [6, 11, 20, 38, 70] }); };
+  const off = (r) => r.classList.remove('is-on');
+  const touch = matchMedia('(hover: none)').matches; const io = touch && new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? on : off)(e.target)), { rootMargin: '-44% 0px -44% 0px' });
+  rows.forEach((r) => {
+    preload(r.querySelector('canvas').dataset.src);
+    if (touch) { io.observe(r); return; }
+    r.addEventListener('pointerenter', () => on(r)); r.addEventListener('pointerleave', () => { if (!r.matches(':focus-visible')) off(r); });
+    r.addEventListener('focus', () => { if (r.matches(':focus-visible')) on(r); }); r.addEventListener('blur', () => { if (!r.matches(':hover')) off(r); });
+  });
 }

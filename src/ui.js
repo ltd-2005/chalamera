@@ -83,7 +83,7 @@ export function toc(ScrollTrigger, lenis) {
 }
 
 /* ---------- entry gate: once a visit, after the loader. Enter plays four short frames, Skip goes straight in ---------- */
-const FILM = [[26, 'The bus leaves you at the lantern.'], [27, 'The snow is the only thing falling.'], [28, 'The stove was lit at six.'], [30, 'And the night is properly dark.']];
+const FILM = [['lantern', 'The bus leaves you at the lantern.'], ['first-tracks', 'The snow is the only thing falling.'], ['stove-fire', 'The stove was lit at six.'], ['night-roof', 'And the night is properly dark.']];
 export function gate() {
   if (sessionStorage.getItem('ch-in')) return Promise.resolve();
   const g = document.createElement('div'); g.className = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Welcome');
