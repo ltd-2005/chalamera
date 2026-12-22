@@ -1,0 +1,7 @@
+import{b as e,u as t}from"./main-D6BLm6fc.js";import{openViewer as n}from"./viewer-oGDyqVdW.js";import{depth as r}from"./fx-XHVF4-RU.js";function i(){let i=document.querySelector(`.mosaic__grid`);if(!i)return;let a=t=>{let[n,r]=e(t).ratio.split(`:`);return`${n} / ${r}`};i.innerHTML=t.map((e,t)=>`
+    <figure class="mos" style="--c:${e.c}">
+      <button class="mos__btn" type="button" data-view data-i="${t}" aria-label="Open ${e.title}">
+        <span class="ph" style="aspect-ratio:${a(e.n)}" data-img data-depth="${(.4+t%4*.3).toFixed(1)}" data-v="${e.v}" data-photo="${e.n}"></span>
+      </button>
+      <figcaption class="mos__cap" data-fade><b>${e.title}</b><span>${e.line}</span></figcaption>
+    </figure>`).join(``);let o=t.map(e=>({n:e.n,title:e.title,line:e.line}));i.querySelectorAll(`.mos__btn`).forEach(e=>e.addEventListener(`click`,()=>n(o,+e.dataset.i,e.querySelector(`.ph`),[...i.querySelectorAll(`.ph`)]))),i.addEventListener(`pointerover`,e=>{let t=e.target.closest(`.mos`);i.classList.toggle(`is-pick`,!!t),i.querySelectorAll(`.mos`).forEach(e=>e.classList.toggle(`is-on`,e===t))}),i.addEventListener(`pointerleave`,()=>{i.classList.remove(`is-pick`),i.querySelectorAll(`.mos`).forEach(e=>e.classList.remove(`is-on`))}),r(document.querySelector(`.mosaic`),`.mos .ph`,22),document.dispatchEvent(new Event(`ch:content`))}export{i as initMosaic};

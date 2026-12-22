@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0F0E0C" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Hotel Chalamera" />
+<meta property="og:locale" content="en_CH" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="./favicon.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<!-- Before any script runs: the loading cover on a first load or a reload, or a plain curtain when arriving from another page of the site. -->
+<style>html{scrollbar-width:none;background:#0f0e0c}html::-webkit-scrollbar{display:none}html.is-welcome body{overflow:hidden}.cover{z-index:200;color:#ede9e1;background:#0f0e0c;position:fixed;inset:0}html:not(.is-welcome) .cover{display:none}.curtain{z-index:190;background:#0f0e0c;display:none;position:fixed;inset:0}html.is-arriving .curtain{display:block}</style>
+<script>(function(){var s=sessionStorage,n=performance.getEntriesByType('navigation')[0];var inside=s.getItem('ch-nav')||(n&&n.type==='back_forward');s.removeItem('ch-nav');document.documentElement.classList.add(inside?'is-arriving':'is-welcome')})();</script>
+<noscript><style>.cover,.curtain,.sbar{display:none!important}html{scrollbar-width:auto}html,body{background:#ede9e1}html.is-welcome body{overflow:auto}[data-lines],[data-fade],[data-chars],[data-scrub]{visibility:visible!important;opacity:1!important}[data-img]{clip-path:none!important}.ph img{opacity:1!important}</style></noscript>
+
+<script>(function(){var w=Math.max(innerWidth,innerHeight*16/9)*Math.min(2,devicePixelRatio),l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.fetchPriority='high';l.href='./images/img-01-'+(w<1400?'m':w<2000?'x':'l')+'.avif';document.head.append(l)})();</script>
+<title>Hotel Chalamera</title>
+<meta name="description" content="Hotel Chalamera: 34 rooms in a restored 1904 post house at 1,780 m in the Swiss Engadin. Stone pine, tiled stoves, one long table and a spa carved into the rock." />
+<meta property="og:title" content="Hotel Chalamera" />
+<meta property="og:description" content="34 rooms in a restored 1904 post house at 1,780 m. Open December to April and June to October." />
+  <script type="module" crossorigin src="./assets/main-D6BLm6fc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-C-U5K1F7.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fraunces-latin-opsz-normal-CKNOLCeG.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2">
+<link rel="modulepreload" crossorigin href="./assets/fx-XHVF4-RU.js">
+<link rel="modulepreload" crossorigin href="./assets/gallery-FbeOqAtq.js">
+<link rel="modulepreload" crossorigin href="./assets/grow-ChvXiWYi.js">
+<link rel="modulepreload" crossorigin href="./assets/hero-DeweHTxI.js">
+<link rel="modulepreload" crossorigin href="./assets/home-C2VMeBhf.js">
+<link rel="modulepreload" crossorigin href="./assets/map-BMHeX8rp.js">
+<link rel="modulepreload" crossorigin href="./assets/rooms-CvJnLCpt.js">
+<link rel="modulepreload" crossorigin href="./assets/stats-CPOlP5r7.js">
+<link rel="modulepreload" crossorigin href="./assets/viewer-oGDyqVdW.js">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<div class="cover" aria-hidden="true">
+  <div class="cover__mark">Chalamera</div>
+  <svg class="cover__ridge" viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none">
+    <path class="cover__line" d="M0 250 L120 214 L210 226 L330 150 L400 176 L520 96 L600 132 L690 58 L760 104 L860 40 L930 92 L1030 120 L1130 70 L1220 132 L1320 104 L1440 160" />
+  </svg>
+  <span class="cover__num">000</span>
+  <span class="cover__alt">0 m</span>
+  <span class="cover__bar"><i></i></span>
+</div>
+<div class="curtain" aria-hidden="true"></div>
+<div class="sbar" aria-hidden="true"><i></i></div>
+<header class="site-header">
+  <a class="logo" href="index.html" aria-label="Hotel Chalamera, home">Chalamera</a>
+  <div class="pill">
+    <nav class="nav" aria-label="Main">
+      <a href="rooms.html" data-nav="rooms">Rooms</a>
+      <a href="gallery.html" data-nav="gallery">Gallery</a>
+      <a href="story.html" data-nav="story">Story</a>
+      <a href="dining.html" data-nav="dining">Dining and spa</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <button class="pill__btn" type="button" aria-expanded="false" aria-controls="menu">Menu<span class="pill__i" aria-hidden="true"></span></button>
+  </div>
+  <div class="head__r">
+    <button class="snd-b" type="button" data-sound aria-pressed="false" aria-label="Sound"><span class="snd" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    <a class="btn btn--sm" href="contact.html" data-decoy><span class="btn__t" data-text="Book a stay">Book a stay</span></a>
+  </div>
+</header>
+<div class="menu" id="menu" hidden>
+  <button class="menu__close" type="button">Close</button>
+  <ul class="menu__list serif">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="rooms.html">Rooms <sup>(5)</sup></a></li>
+    <li><a href="gallery.html">Gallery <sup>(44)</sup></a></li>
+    <li><a href="story.html">Story <sup>(5)</sup></a></li>
+    <li><a href="dining.html">Dining and spa</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="menu__foot"><span class="menu__clock"></span><button type="button" data-sound aria-pressed="false"><span class="snd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__t">Turn on your sound</span></button></div>
+</div>
+<div class="cursor" aria-hidden="true"><span>View</span></div>
+
+<main id="main">
+  <section class="hero" aria-label="Hotel Chalamera">
+    <div class="hero__stage">
+      <canvas class="hero__gl" aria-hidden="true"></canvas>
+      <canvas class="hero__snow" aria-hidden="true"></canvas>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <h1 class="hero__title serif">
+        <span class="l l1">Waking up</span>
+        <span class="l l2">Chalamera</span>
+        <span class="l l3">above the clouds</span>
+      </h1>
+      <p class="hero__lead">Hotel Chalamera is a restored mountain post house with <b>34 rooms</b>, a stove in every lounge and <b>the valley at the door.</b> Engadin, Switzerland.</p>
+      <div class="hero__meta"><span class="hero__clock"></span><span class="hero__count"></span></div>
+      <div class="hero__pick">
+        <a class="oval" href="room.html" aria-label="Open this room"><span class="oval__in"></span></a>
+        <span class="oval__cap"></span>
+        <button class="ib ib--dark oval__go" type="button" aria-label="Open this room"></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="page">
+  <section class="section welcome">
+    <div class="section__head"><span></span><a class="link" href="story.html">Our story</a></div>
+    <div class="grid">
+      <p class="welcome__text" data-scrub>In 1904 this was the last post stop before the pass. Today it is a quiet hotel of <b>thirty-four rooms</b>, one long table and <b class="hl">a stove that is never allowed to go out.</b></p>
+      <div class="welcome__a ph ph--45" data-img data-v="up" data-photo="pine-door"></div>
+      <div class="welcome__b ph ph--32" data-img data-v="iris" data-photo="hallway"></div>
+      <p class="welcome__c" data-fade><b>Stone pine, wool, linen</b> and slow mornings. Nothing here is in a hurry, <b class="hl">except the post bus.</b></p>
+      <div class="welcome__cta"><a class="btn btn--lg" href="story.html" data-pop><span class="btn__t" data-text="Read our story">Read our story</span></a></div>
+    </div>
+  </section>
+
+  <div class="mq serif mq--sm" data-marquee="stay"></div>
+
+  <section class="section index tx tx--check" aria-label="Find your way">
+    <div class="prows" id="index"></div>
+  </section>
+
+  <div data-theme-start class="tx tx--wool">
+    <section class="section strips">
+      <div class="section__head"><span></span><span class="label strips__pos"></span></div>
+      <div class="strips__stage"><div class="strips__row"></div></div>
+      <div class="strips__cap">
+        <h2 class="strips__title serif"></h2>
+        <p class="strips__line"></p>
+        <div class="strips__ctrl"><button class="ib strips__prev" type="button" aria-label="Previous"></button><button class="btn strips__mode" type="button" aria-pressed="false"><span class="btn__t" data-text="One at a time">One at a time</span></button><button class="ib strips__next" type="button" aria-label="Next"></button></div>
+      </div>
+    </section>
+
+    <section class="section mosaic" id="mosaic">
+      <div class="section__head section__head--big"><h2 class="big serif" data-chars>The house in pictures</h2><a class="link" href="gallery.html">All 44</a></div>
+      <div class="mosaic__grid grid"></div>
+    </section>
+
+    <section class="section numbers" id="numbers">
+      <div class="section__head section__head--big"><h2 class="big serif" data-chars>The mountain, in numbers</h2></div>
+      <div class="stats"></div>
+    </section>
+
+    <section class="section route" id="route">
+      <div class="section__head section__head--big"><h2 class="big serif" data-chars>Three hours from Zürich</h2><a class="link" href="contact.html">How to arrive</a></div>
+      <div class="route__stage">
+        <div class="map"><div class="map__box"></div></div>
+        <div class="route__read"><span class="route__alt serif">410 m</span><span class="route__time">Zürich</span></div>
+      </div>
+      <div class="route__lower">
+        <figure class="profile"><figcaption data-fade>Elevation along the route</figcaption><div class="profile__box"></div></figure>
+        <ol class="stops"></ol>
+      </div>
+    </section>
+
+    <section class="marquees" aria-label="What the house offers">
+      <div class="mq serif" data-marquee="house"></div>
+      <div class="mq serif" data-marquee="valley" data-dir="1"></div>
+    </section>
+  </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="foot">
+    <p class="foot__side foot__side--l serif">One last look</p>
+    <p class="foot__side foot__side--r serif">before you go</p>
+    <div class="foot__scene">
+      <img class="foot__far" src="./assets/far-CfCeQft-.webp" alt="" decoding="async" loading="lazy" />
+      <p class="foot__word serif" aria-label="Chalamera">Chalamera</p>
+      <img class="foot__near" src="./assets/near-ByMl1BPA.webp" alt="The hotel and its village under snow at night" decoding="async" loading="lazy" />
+      <canvas class="foot__snow" aria-hidden="true"></canvas>
+    </div>
+    <div class="foot__shut" aria-hidden="true"><i></i><i></i></div>
+    <div class="foot__pegs">
+      <div class="peg" style="--x:0;--h:46"><h3>Visit</h3><p>Via Dals Pins 4<br /><b>7500 Chalamera</b><br />Switzerland</p></div>
+      <div class="peg" style="--x:1;--h:30"><h3>Contact</h3><p>+41 81 555 01 04<br /><b>stay@chalamera.example</b></p></div>
+      <div class="peg" style="--x:2;--h:52"><h3>Pages</h3><p><a href="rooms.html">Rooms</a><br /><a href="gallery.html">Gallery</a><br /><a href="story.html">Story</a><br /><a href="dining.html">Dining and spa</a><br /><a href="contact.html">Contact</a></p></div>
+      <div class="peg" style="--x:3;--h:36"><h3>Open</h3><p><b>December</b> to April<br /><b>June</b> to October</p></div>
+    </div>
+    <button class="btn btn--light foot__up" type="button"><span class="btn__t" data-text="Back to top">Back to top</span></button>
+  </div>
+</footer>
+
+</body>
+</html>
