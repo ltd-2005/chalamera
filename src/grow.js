@@ -1,6 +1,7 @@
 // A room photo grows out of its tile into the full-screen top of the room page, on the same document.
 // The address changes to the real room page, so reload, share and Back all work.
-import { ROOMS, img } from './data.js';
+import { ROOMS } from './data.js';
+import { setPhoto } from './photo.js';
 import { renderRoom } from './room.js';
 
 let env = null; let home = null; // home: what to put back on close
@@ -12,7 +13,7 @@ export const bindGrow = (e) => {
 const reduced = () => document.documentElement.classList.contains('reduced');
 const inset = (r, rad) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${rad}px)`;
 const FULL = 'inset(0px 0px 0px 0px round 0px)';
-const sheet = (n) => { const d = document.createElement('div'); d.className = 'grow'; const im = new Image(); im.alt = ''; im.src = img(n); d.append(im); document.body.append(d); return d; };
+const sheet = (n) => { const d = document.createElement('div'); d.className = 'grow'; const im = new Image(); im.alt = ''; setPhoto(im, n, 'full'); d.append(im); document.body.append(d); return d; };
 // the page height has just changed, so Lenis measures again before it moves
 const jump = (y) => { if (env.lenis) { env.lenis.resize(); env.lenis.scrollTo(y, { immediate: true, force: true }); } scrollTo(0, y); };
 

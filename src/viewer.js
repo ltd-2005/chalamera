@@ -1,6 +1,6 @@
 // Full-screen viewer: the clicked photo grows from its own frame to the whole screen (clip-path, no zoom on hover).
 import gsap from 'gsap';
-import { img } from './data.js';
+import { setPhoto } from './photo.js';
 import { ARROW } from './ui.js';
 import { stripes } from './pixel.js';
 
@@ -47,7 +47,7 @@ export function openViewer(items, index, fromEl, els) {
   state = { items, i: index, from: fromEl, els, prevFocus: document.activeElement };
   root.hidden = false; lenisRef.current?.stop(); document.documentElement.classList.add('is-viewing');
   const it = items[index]; fill(it, index, items.length);
-  const layer = $('.viewer__layer'); layer.innerHTML = `<img alt="" src="${img(it.n)}">`;
+  const layer = $('.viewer__layer'); layer.innerHTML = ''; const first = new Image(); first.alt = it.title; layer.append(setPhoto(first, it.n, 'full'));
   const frame = $('.viewer__frame'); const r = fromEl?.getBoundingClientRect();
   gsap.killTweensOf([frame, $('.viewer__bg'), root.querySelectorAll('.viewer__info > *, .viewer__nav, .viewer__close')]);
   gsap.set($('.viewer__bg'), { opacity: 0 }); gsap.to($('.viewer__bg'), { opacity: 1, duration: reduced ? 0.01 : 0.6 });
@@ -61,7 +61,7 @@ export function openViewer(items, index, fromEl, els) {
 function go(d) {
   if (!state) return; const n = state.items.length; state.i = (state.i + d + n) % n;
   const it = state.items[state.i]; const layer = $('.viewer__layer');
-  const next = new Image(); next.alt = ''; next.src = img(it.n); next.className = 'viewer__in'; layer.append(next);
+  const next = new Image(); next.alt = it.title; setPhoto(next, it.n, 'full'); next.className = 'viewer__in'; layer.append(next);
   stripes(next, { n: 9, duration: 1, from: d, onComplete: () => { [...layer.children].forEach((x) => { if (x !== next && x.compareDocumentPosition(next) & 4) x.remove(); }); } });
   fill(it, state.i, n);
   gsap.fromTo(root.querySelectorAll('.viewer__title, .viewer__line'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05 });

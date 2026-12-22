@@ -20,7 +20,7 @@ export function wirePush(host) {
 
 export function initRooms() {
   const push = $('#push');
-  push.innerHTML = ROOMS.map((r) => pushRow({ a: r.name[0], b: r.name[1], href: `room.html?r=${r.slug}`, src: img(r.photos[0]), slug: r.slug })).join('');
+  push.innerHTML = ROOMS.map((r) => pushRow({ a: r.name[0], b: r.name[1], href: `room.html?r=${r.slug}`, src: img(r.photos[0], 's'), slug: r.slug })).join('');
   wirePush(push).forEach((r) => growOnClick(r, r.dataset.slug, (el) => $('.prow__p', el)));
   const grid = $('#tiles');
   grid.innerHTML = ROOMS.map((r, i) => `

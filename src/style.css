@@ -44,8 +44,8 @@ main { position: relative; z-index: 0; }
 .tx::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 160px), transparent); }
 .tx--check::before, body[data-page='dining'] main::before, body[data-page='contact'] main::before { background: url('./textures/check.webp') 50% 0 / 128px; }
 .site-footer::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .7s; } .is-dark .site-footer::before { opacity: 1; }
-.tx--wool::before, .site-footer::before { background: url('./textures/wool.webp') 0 0 / 480px; }
-body[data-page='rooms'] main::before, body[data-page='room'] main::before, body[data-page='notfound'] main::before { background: url('./textures/pine.webp') 50% 0 / 1200px; }
+.tx--wool::before, .site-footer::before { background: url('./textures/wool.webp') 0 0 / 440px; }
+body[data-page='rooms'] main::before, body[data-page='room'] main::before, body[data-page='notfound'] main::before { background: url('./textures/pine.webp') 50% 0 / 1050px; }
 body:is([data-page='rooms'], [data-page='room'], [data-page='dining'], [data-page='contact'], [data-page='notfound']) main::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 200px), transparent); mask-image: linear-gradient(#000 calc(100% - 200px), transparent); }
 
 /* ---------- emphasis ---------- */
@@ -240,18 +240,21 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 
 /* ---------- footer: a window opens onto the valley ---------- */
 .site-footer { position: relative; height: 440svh; color: #F6F2EA; }
-.foot { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; perspective: 1500px; --ww: clamp(270px, 27vw, 430px); --wh: min(58svh, 540px); }
-.foot__scene { position: absolute; inset: 0; overflow: hidden; background: #0d1830; clip-path: inset(21svh calc(50% - var(--ww) / 2) round 6px); }
+.foot { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; perspective: 1500px; --wt: 21svh; --ww: min(57svh, 46vw); --wh: min(58svh, 540px); }
+.foot__scene { position: absolute; inset: 0; overflow: hidden; background: #0d1830; clip-path: inset(var(--wt) calc(50% - var(--ww) / 2) round 6px); }
 .foot__far, .foot__near { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.foot__far { inset: -2%; width: 104%; height: 104%; animation: drift 46s ease-in-out infinite alternate; } .foot__near { transform-origin: 50% 100%; }
+.foot__far { inset: -2%; width: 104%; max-width: none; height: 104%; animation: drift 46s ease-in-out infinite alternate; } .foot__near { transform-origin: 50% 100%; }
 @keyframes drift { from { transform: translateX(-1.6%) scale(1.02); } to { transform: translateX(1.6%) scale(1.06); } }
 .foot__snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .foot__word { position: absolute; left: 0; right: 0; top: 11svh; text-align: center; font-size: min(15.6vw, 40svh); font-weight: 300; line-height: 1.1; font-variation-settings: 'opsz' 144; white-space: nowrap; }
-.foot__side { color: var(--fg); transition: color .7s var(--ease); position: absolute; top: 50%; margin-top: -.55em; width: calc(50% - var(--ww) / 2 - 8.5vw); font-size: clamp(24px, 3.4vw, 62px); font-weight: 250; line-height: 1.1; }
+.foot__side { color: var(--fg); transition: color .7s var(--ease); position: absolute; top: 50%; margin-top: -.55em; width: calc(50% - var(--ww) / 2 - 8.5vw); font-size: clamp(20px, 2.6vw, 48px); font-weight: 250; line-height: 1.1; }
 .foot__side--l { left: 0; text-align: right; } .foot__side--r { right: 0; }
-.foot__shut { position: absolute; left: 50%; top: 21svh; bottom: 21svh; width: var(--ww); margin-left: calc(var(--ww) / -2); transform-style: preserve-3d; }
-.foot__shut i { position: absolute; top: 0; bottom: 0; width: 50%; backface-visibility: visible; background: url('./footer/shutter-left.webp') 0 0 / 100% 100%; }
-.foot__shut i:first-child { left: 0; transform-origin: 0 50%; } .foot__shut i:last-child { right: 0; background-image: url('./footer/shutter-right.webp'); transform-origin: 100% 50%; }
+.foot__shut { position: absolute; left: 50%; top: var(--wt); bottom: var(--wt); width: var(--ww); margin-left: calc(var(--ww) / -2); transform-style: preserve-3d; }
+.foot__shut i { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; }
+/* the picture is wider than the door by the hinge pins (--pin), which stick out over the wall */
+.foot__shut i::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--pin) * -1); right: 0; --pin: 9.1%; background: url('./footer/shutter-left.webp') 0 0 / 100% 100%; }
+.foot__shut i:first-child { left: 0; transform-origin: 0 50%; } .foot__shut i:last-child { right: 0; transform-origin: 100% 50%; }
+.foot__shut i:last-child::before { left: 0; right: calc(var(--pin) * -1); background-image: url('./footer/shutter-right.webp'); }
 .foot__pegs { position: absolute; inset: 0; pointer-events: none; }
 .foot__pegs::before { content: ''; position: absolute; inset: 0; opacity: var(--sh, 0); background: linear-gradient(rgba(9, 14, 32, .55) 50%, transparent 80%); }
 .peg { position: absolute; left: calc(var(--m) + var(--x) * 23.5vw); height: calc(var(--h) * 1svh + 14svh); bottom: 24svh; padding-left: 16px; pointer-events: auto; font-size: 16px; line-height: 1.5; text-shadow: none; }
@@ -263,7 +266,7 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 .reduced .site-footer { height: auto; } .reduced .foot__scene { clip-path: none; } .reduced .foot__shut, .reduced .foot__side { display: none; } .reduced .foot__far { animation: none; }
 .reduced .foot { height: 180svh; position: relative; } .reduced .foot__word { top: 10svh; } .reduced .foot__pegs { top: 40svh; bottom: auto; height: 100svh; }
 @media (max-width: 900px) {
-  .foot__side { width: auto; left: 0; right: 0; text-align: center; margin: 0; font-size: 34px; } .foot__side--l { top: 11svh; } .foot__side--r { top: auto; bottom: 11svh; }
+  .foot { --wt: 27svh; --ww: min(45svh, 74vw); } .foot__side { width: auto; left: 0; right: 0; text-align: center; margin: 0; font-size: 34px; } .foot__side--l { top: 11svh; } .foot__side--r { top: auto; bottom: 11svh; }
   .peg { font-size: 14px; } .foot__word { top: 14svh; font-size: 15vw; }
   .peg:nth-child(1) { left: var(--m); height: 58svh; } .peg:nth-child(2) { left: 48vw; height: 60svh; } .peg:nth-child(3) { left: var(--m); height: 34svh; } .peg:nth-child(4) { left: 48vw; height: 32svh; }
   .peg:nth-child(1), .peg:nth-child(2) { bottom: 24svh; } .peg:nth-child(3), .peg:nth-child(4) { bottom: 20svh; }

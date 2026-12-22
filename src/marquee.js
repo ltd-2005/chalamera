@@ -1,13 +1,13 @@
 // Marquees: words and small photos. A word under the pointer turns bold and red, and everything on its left and right
 // steps aside by the same amount. The words sit in boxes of fixed width, so the loop itself never changes length.
 import gsap from 'gsap';
-import { MARQUEES, img } from './data.js';
+import { MARQUEES, img, focusOf } from './data.js';
 
 export function marquees(lenis) {
   const reduced = document.documentElement.classList.contains('reduced'); const COPIES = 4;
   const rows = [...document.querySelectorAll('[data-marquee]:not([data-on])')].map((el) => {
     el.dataset.on = '1'; const [words, pics] = MARQUEES[el.dataset.marquee];
-    const unit = words.map((w, i) => `<span class="mq__w"><span>${w}</span></span><span class="mq__p"><img alt="" src="${img(pics[i % pics.length])}" loading="lazy" decoding="async"></span>`).join('');
+    const unit = words.map((w, i) => `<span class="mq__w"><span>${w}</span></span><span class="mq__p"><img alt="" src="${img(pics[i % pics.length], 's')}" style="object-position:${focusOf(pics[i % pics.length])}" loading="lazy" decoding="async"></span>`).join('');
     el.innerHTML = `<div class="mq__track" aria-hidden="true">${unit.repeat(COPIES)}</div><span class="sr">${words.join(', ')}</span>`;
     const track = el.firstChild; const items = [...track.children]; const row = { el, track, items, x: 0, w: 1, dir: +el.dataset.dir || -1, hot: null, live: false, speed: 1, placed: false };
     const release = () => { row.hot?.classList.remove('is-hot'); row.hot = null; items.forEach((n) => { n.style.transform = ''; }); };

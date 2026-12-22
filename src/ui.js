@@ -95,7 +95,7 @@ export function gate() {
     </div>
     <div class="film" hidden><div class="film__f"><canvas></canvas></div><p class="film__t"></p></div>
     <button class="gate__skip" type="button">Skip</button>`;
-  document.body.append(g); FILM.forEach(([n]) => preload(img(n)));
+  document.body.append(g); FILM.forEach(([n]) => preload(img(n, 'm')));
   const parts = $$('.gate__in > *', g); const r = reduced();
   if (!r) { gsap.from($('.gate__sig path', g), { strokeDasharray: '1 1', strokeDashoffset: 1, duration: 1.6, ease: 'power2.inOut' }); gsap.from(parts.slice(1), { yPercent: 60, rotationX: -80, opacity: 0, transformPerspective: 700, transformOrigin: '50% 100%', duration: 1, ease: 'expo.out', stagger: 0.12, delay: 0.5 }); }
   $('.gate__enter', g).focus({ preventScroll: true });
@@ -110,7 +110,7 @@ export function gate() {
       gsap.to('.gate__in', { opacity: 0, duration: 0.35, onComplete: () => { $('.gate__in', g).hidden = true; film.hidden = false; $('.gate__skip', g).focus({ preventScroll: true }); play(0); } });
       const play = (i) => {
         if (over) return; if (i === FILM.length) { end(); return; }
-        const [n, line] = FILM[i]; t.textContent = line; sharpen(c, img(n), { duration: 0.8 });
+        const [n, line] = FILM[i]; t.textContent = line; sharpen(c, img(n, 'm'), { duration: 0.8 });
         gsap.fromTo(f, { clipPath: i % 2 ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut' });
         gsap.fromTo(t, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.15 });
         timers.push(setTimeout(() => gsap.to(t, { opacity: 0, duration: 0.25 }), 1500), setTimeout(() => play(i + 1), 1800));
