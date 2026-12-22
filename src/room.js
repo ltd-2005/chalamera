@@ -1,20 +1,26 @@
 import { ROOMS, img } from './data.js';
+import { openRoom, closeRoom, isGrown } from './grow.js';
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-export function initRoom({ gsap, ScrollTrigger }) {
-  const slug = new URLSearchParams(location.search).get('r') || ROOMS[0].slug;
+export function initRoom(env) { renderRoom($('main'), new URLSearchParams(location.search).get('r'), env); }
+
+// Fills a <main> with one room. Used by room.html and by a tile that grows in place.
+export function renderRoom(main, slug, { gsap, ScrollTrigger }) {
   const i = Math.max(0, ROOMS.findIndex((r) => r.slug === slug));
   const r = ROOMS[i]; const next = ROOMS[(i + 1) % ROOMS.length];
   document.title = `${r.name.join(' ')} | Hotel Chalamera`;
   $('meta[name="description"]')?.setAttribute('content', `${r.name.join(' ')} at Hotel Chalamera: ${r.tag.toLowerCase()}. ${r.size}, ${r.bed.toLowerCase()}, from ${r.from} a night.`);
-  const hero = $('.room-hero');
+  main.dataset.slug = r.slug;
+  main.innerHTML = `<section class="room-hero"><a class="room-hero__close" href="rooms.html" aria-label="Close the room"><span></span><span></span></a><h1 class="room-hero__t serif"></h1></section><div class="room-rest"></div>`;
+  const hero = $('.room-hero', main);
+  $('.room-hero__close', hero).addEventListener('click', (e) => { if (isGrown()) { e.preventDefault(); e.stopPropagation(); closeRoom(); } });
   const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = img(r.photos[0]); hero.prepend(im);
-  $('.room-hero__t').innerHTML = `<span class="l" data-chars>${r.name[0]}</span><span class="l" data-chars>${r.name[1]}</span>`;
+  $('.room-hero__t', main).innerHTML = `<span class="l" data-chars>${r.name[0]}</span><span class="l" data-chars>${r.name[1]}</span>`;
   const bar = (v, max) => (v / max).toFixed(3);
   const guestsMax = Math.max(...r.guests.match(/\d/g).map(Number));
   const price = Number(r.from.replace(/\D/g, ''));
-  const rest = $('#room-rest');
+  const rest = $('.room-rest', main);
   rest.innerHTML = `
     <section class="section">
       <div class="grid"><p class="room-text" data-lines>${r.lines.join(' ')}</p></div>
@@ -31,7 +37,8 @@ export function initRoom({ gsap, ScrollTrigger }) {
       <div class="facts__row" data-fade><span>Features</span><span>${r.facts.join(', ')}</span></div>
       <div class="facts__row" data-fade><span>Breakfast</span><span>Included, served from 07:30 to 10:30</span></div>
     </section>
-    <a class="next" href="room.html?r=${next.slug}"><p class="serif">${next.name.join(' ')}</p><span class="link">Next room</span></a>`;
+    <a class="next" href="room.html?r=${next.slug}"><p class="serif" data-lines>${next.name.join(' ')}</p><span class="link">Next room</span><span class="next__p ph" data-photo="${next.photos[0]}"></span></a>`;
+  $('.next', rest).addEventListener('click', (e) => { if (!isGrown() || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); openRoom(next.slug, $('.next__p', rest)); });
   $$('.meter i', rest).forEach((b) => {
     if (document.documentElement.classList.contains('reduced')) { b.style.transform = `scaleX(${b.style.getPropertyValue('--v')})`; return; }
     gsap.set(b, { scaleX: 0 });

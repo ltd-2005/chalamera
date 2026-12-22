@@ -1,0 +1,55 @@
+// Small canvas and clip helpers taken from the references: pixel blocks that sharpen, and a striped wipe.
+import gsap from 'gsap';
+
+const cache = new Map();
+const load = (src) => { if (!cache.has(src)) { const im = new Image(); im.src = src; cache.set(src, im.decode().then(() => im)); } return cache.get(src); };
+export const preload = (src) => { load(src).catch(() => {}); };
+
+/* Draws src into the canvas as big blocks that get smaller until the photo is sharp. */
+export async function sharpen(canvas, src, { duration = 0.75, steps = [5, 9, 16, 30, 60] } = {}) {
+  const run = (canvas._run = (canvas._run || 0) + 1);
+  const im = await load(src).catch(() => null); if (!im || run !== canvas._run) return;
+  const box = canvas.getBoundingClientRect(); const dpr = Math.min(devicePixelRatio, 2);
+  const w = canvas.width = Math.max(2, Math.round((canvas.offsetWidth || box.width) * dpr)); const h = canvas.height = Math.max(2, Math.round((canvas.offsetHeight || box.height) * dpr));
+  const ctx = canvas.getContext('2d'); const s = Math.max(w / im.naturalWidth, h / im.naturalHeight); const sw = w / s, sh = h / s; const sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2;
+  const small = document.createElement('canvas'); const sc = small.getContext('2d');
+  const paint = (cols) => {
+    if (!cols) { ctx.imageSmoothingEnabled = true; ctx.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); return; }
+    small.width = cols; small.height = Math.max(1, Math.round(cols * h / w)); sc.drawImage(im, sx, sy, sw, sh, 0, 0, small.width, small.height);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(small, 0, 0, w, h);
+  };
+  if (document.documentElement.classList.contains('reduced')) { paint(0); return; }
+  let at = -1; const o = { v: 0 };
+  return gsap.to(o, { v: steps.length, duration, ease: 'none', onUpdate: () => { if (run !== canvas._run) return; const i = Math.floor(o.v); if (i !== at) { at = i; paint(steps[i] || 0); } } });
+}
+
+/* One clip-path polygon made of bars that all widen together, a little apart. */
+export function stripes(el, { n = 7, duration = 0.8, from = 1, onComplete } = {}) {
+  gsap.killTweensOf(el._st || (el._st = { v: 0 }));
+  if (document.documentElement.classList.contains('reduced')) { el.style.clipPath = 'none'; onComplete?.(); return; }
+  const st = el._st; st.v = 0;
+  const draw = () => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const k = from > 0 ? i : n - 1 - i; const local = Math.min(1, Math.max(0, st.v * 1.6 - (k / n) * 0.6)); const a = (i / n) * 100, b = a + (local * 100.4) / n;
+      pts.push(`${a}% 0%`, `${b}% 0%`, `${b}% 100%`, `${a}% 100%`, `${a}% 0%`);
+    }
+    el.style.clipPath = `polygon(${pts.join(',')})`;
+  };
+  draw();
+  gsap.to(st, { v: 1, duration, ease: 'power3.inOut', onUpdate: draw, onComplete: () => { el.style.clipPath = 'none'; onComplete?.(); } });
+}
+
+/* Title rows that open a gap for a photo: hover on desktop, the row nearest the middle on touch. */
+export function pushRows(rows) {
+  const open = (row, on) => {
+    if (row.classList.contains('is-open') === on) return; row.classList.toggle('is-open', on);
+    const c = row.querySelector('canvas'); if (on && c) sharpen(c, c.dataset.src);
+  };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    rows.forEach((r) => { preload(r.querySelector('canvas').dataset.src); r.addEventListener('pointerenter', () => open(r, true)); r.addEventListener('pointerleave', () => open(r, false)); r.addEventListener('focus', () => open(r, true)); r.addEventListener('blur', () => open(r, false)); });
+  } else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => open(e.target, e.isIntersecting)), { rootMargin: '-46% 0px -46% 0px' });
+    rows.forEach((r) => io.observe(r));
+  }
+}

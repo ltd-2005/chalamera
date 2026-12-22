@@ -1,36 +1,20 @@
-// node scripts/flow.mjs <outdir>  : loader timing, reload, viewer, pages, console errors
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
+// node scripts/flow.mjs home gate rooms gallery story rest : clicks through each flow, saves screenshots, prints console errors
 import { mkdirSync } from 'node:fs';
-const out = process.argv[2] || '/tmp/flow'; mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const page = await ctx.newPage();
-const errors = []; page.on('console', (m) => m.type() === 'error' && !/GPU stall|GL Driver/.test(m.text()) && errors.push(m.text())); page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
-const base = 'http://localhost:4173/';
-async function loaderTime(url) {
-  const t0 = Date.now(); await page.goto(base + url);
-  await page.waitForFunction(() => !document.documentElement.classList.contains('is-welcome'), null, { timeout: 15000 });
-  return ((Date.now() - t0) / 1000).toFixed(2);
-}
-console.log('home loader s:', await loaderTime('index.html'));
-const t1 = Date.now(); await page.reload(); const early = await page.evaluate(() => document.documentElement.classList.contains('is-welcome')); console.log('reload shows loader at once:', early);
-await page.waitForFunction(() => !document.documentElement.classList.contains('is-welcome'), null, { timeout: 15000 }); console.log('reload loader s:', ((Date.now() - t1) / 1000).toFixed(2));
-await page.waitForTimeout(800);
-// scroll to rows, hover, click
-await page.evaluate(() => document.querySelector('.rows').scrollIntoView()); await page.waitForTimeout(1800);
-await page.hover('.row:nth-child(2)'); await page.waitForTimeout(900); await page.screenshot({ path: out + '/rows-hover.png' });
-await page.click('.row:nth-child(2)'); await page.waitForTimeout(500); await page.screenshot({ path: out + '/viewer-mid.png' }); await page.waitForTimeout(1800); await page.screenshot({ path: out + '/viewer.png' });
-await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300); await page.screenshot({ path: out + '/viewer-next.png' });
-await page.keyboard.press('Escape'); await page.waitForTimeout(1400); console.log('viewer hidden after esc:', await page.evaluate(() => document.querySelector('.viewer').hidden));
-// mosaic open
-await page.evaluate(() => document.querySelector('.mosaic__grid').scrollIntoView()); await page.waitForTimeout(2500);
-await page.hover('.mos:nth-child(1) .mos__btn'); await page.waitForTimeout(600); await page.screenshot({ path: out + '/mosaic-hover.png' });
-// hero pointer
-await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(1200); await page.mouse.move(500, 330, { steps: 8 }); await page.waitForTimeout(900); await page.screenshot({ path: out + '/hero-pointer.png' });
-for (const p of ['rooms.html', 'room.html?r=lai-suite', 'story.html', 'dining.html', 'contact.html', '404.html']) {
-  const s = await loaderTime(p).catch((e) => 'FAIL ' + e.message.slice(0, 60)); await page.waitForTimeout(1200);
-  await page.screenshot({ path: out + '/' + p.replace(/[^\w]/g, '_') + '.png' });
-  await page.evaluate(() => window.scrollTo(0, 1100)); await page.waitForTimeout(1600); await page.screenshot({ path: out + '/' + p.replace(/[^\w]/g, '_') + '-2.png' });
-  console.log(p, 'loader s:', s, 'scrollWidth', await page.evaluate(() => document.documentElement.scrollWidth));
-}
-console.log('errors:', JSON.stringify(errors));
-await browser.close();
+mkdirSync('/tmp/flow', { recursive: true });
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const er=[]; const O='/tmp/flow/';
+async function open(path,seen=true){const c=await b.newContext({viewport:{width:1440,height:900}}); if(seen) await c.addInitScript(()=>sessionStorage.setItem('ch-in','1')); const p=await c.newPage(); p.on('console',m=>m.type()==='error'&&er.push(path+' '+m.text())); p.on('pageerror',e=>er.push(path+' PE '+e.message)); await p.goto('http://localhost:4173/'+path); await p.waitForFunction(()=>!document.documentElement.classList.contains('is-welcome'),null,{timeout:40000}); await p.waitForTimeout(1500); return p;}
+const S=(p,n)=>p.screenshot({path:O+n+'.jpg',type:'jpeg',quality:70});
+const T={
+ async home(){const p=await open('index.html'); await p.evaluate(()=>scrollTo(0,300)); await p.waitForTimeout(1500); await S(p,'a1');
+  await p.evaluate(()=>document.querySelector('#rows').scrollIntoView()); await p.waitForTimeout(2200); await p.hover('.row:nth-child(2)'); await p.waitForTimeout(900); await p.hover('.row:nth-child(3)'); await p.waitForTimeout(350); await S(p,'a2');
+  await p.evaluate(()=>document.querySelector('#index').scrollIntoView()); await p.waitForTimeout(1500); await p.hover('#index .prow:nth-child(3)'); await p.waitForTimeout(1200); await S(p,'a3');
+  await p.hover('.pill__btn'); await p.click('.pill__btn'); await p.waitForTimeout(1600); await S(p,'a4'); await p.keyboard.press('Escape'); await p.waitForTimeout(900); console.log('menu closed',await p.evaluate(()=>document.querySelector('.menu').hidden));},
+ async gate(){const p=await open('index.html',false); await p.click('.gate__enter'); await p.waitForTimeout(1500); await S(p,'b1'); await p.click('.gate__skip'); await p.waitForTimeout(1500); await S(p,'b2'); console.log('gate gone',await p.evaluate(()=>!document.querySelector('.gate')&&sessionStorage.getItem('ch-in')));},
+ async rooms(){const p=await open('rooms.html'); await S(p,'c1'); await p.evaluate(()=>scrollTo(0,500)); await p.waitForTimeout(1200); await p.hover('.prow:nth-child(2)'); await p.waitForTimeout(1200); await S(p,'c2'); await p.evaluate(()=>document.querySelector('#tiles').scrollIntoView()); await p.waitForTimeout(2600); const y=await p.evaluate(()=>scrollY); await S(p,'c3'); await p.click('.tile:nth-child(2)'); await p.waitForTimeout(600); await S(p,'c4'); await p.waitForTimeout(2600); await S(p,'c5'); console.log(p.url()); await p.evaluate(()=>scrollTo(0,1000)); await p.waitForTimeout(2200); await S(p,'c6'); await p.evaluate(()=>document.querySelector('.next').scrollIntoView()); await p.waitForTimeout(1800); await S(p,'c7'); await p.click('.next'); await p.waitForTimeout(3000); console.log(p.url()); await S(p,'c8'); await p.click('.room-hero__close'); await p.waitForTimeout(2600); console.log(p.url(), y, await p.evaluate(()=>[scrollY,document.querySelectorAll('main').length,document.documentElement.className])); await S(p,'c9'); await p.click('.tile:nth-child(1)'); await p.waitForTimeout(3000); await p.goBack(); await p.waitForTimeout(2500); console.log('back',p.url(),await p.evaluate(()=>document.querySelectorAll('main').length));},
+ async gallery(){const p=await open('gallery.html'); await S(p,'d1'); await p.evaluate(()=>scrollTo(0,650)); await p.waitForTimeout(2500); await S(p,'d2'); await p.click('.filter button:nth-child(5)'); await p.waitForTimeout(1800); await S(p,'d3'); await p.click('.pic:not([hidden]) button'); await p.waitForTimeout(2200); await S(p,'d4'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(600); await S(p,'d5'); await p.waitForTimeout(800); await p.keyboard.press('Escape'); await p.waitForTimeout(1500); console.log('viewer',await p.evaluate(()=>document.querySelector('.viewer').hidden));},
+ async story(){const p=await open('story.html'); await S(p,'e1'); for(const [i,y] of [700,2400,4200].entries()){await p.evaluate(y=>scrollTo(0,y),y); await p.waitForTimeout(2600); await S(p,'e'+(i+2));}},
+ async rest(){for(const x of ['dining.html','contact.html','404.html','room.html?r=lai-suite']){const p=await open(x); await S(p,'g-'+x.slice(0,3)); await p.close();}},
+};
+await Promise.all(process.argv.slice(2).map(k=>T[k]().catch(e=>er.push(k+' '+e.message.slice(0,300))))); console.log(JSON.stringify(er)); await b.close();

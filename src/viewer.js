@@ -1,6 +1,8 @@
 // Full-screen viewer: the clicked photo grows from its own frame to the whole screen (clip-path, no zoom on hover).
 import gsap from 'gsap';
 import { img } from './data.js';
+import { ARROW } from './ui.js';
+import { stripes } from './pixel.js';
 
 let root, state = null;
 const $ = (s, c = root) => c.querySelector(s);
@@ -17,11 +19,9 @@ function build() {
     <div class="viewer__info">
       <h3 class="viewer__title serif"></h3>
       <p class="viewer__line"></p>
-      <ul class="viewer__facts"></ul>
-      <a class="btn btn--light viewer__go" href="#"><span class="btn__t" data-text="Open the room">Open the room</span></a>
     </div>
     <button class="viewer__close" type="button" aria-label="Close"><span></span><span></span></button>
-    <div class="viewer__nav"><button class="sq" type="button" data-d="-1" aria-label="Previous">&larr;</button><span class="viewer__count"></span><button class="sq" type="button" data-d="1" aria-label="Next">&rarr;</button></div>`;
+    <div class="viewer__nav"><button class="rb rb--s rb--back" type="button" data-d="-1" aria-label="Previous">${ARROW}</button><span class="viewer__count"></span><button class="rb rb--s" type="button" data-d="1" aria-label="Next">${ARROW}</button></div>`;
   document.body.append(root);
   $('.viewer__close').addEventListener('click', close);
   $('.viewer__bg').addEventListener('click', close);
@@ -37,15 +37,14 @@ const insetFor = (r) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeigh
 
 function fill(it, i, n) {
   $('.viewer__title').textContent = it.title; $('.viewer__line').textContent = it.line || '';
-  const f = $('.viewer__facts'); f.innerHTML = (it.facts || []).map((x) => `<li>${x}</li>`).join(''); f.hidden = !it.facts?.length;
-  const go = $('.viewer__go'); go.hidden = !it.href; if (it.href) { go.href = it.href; go.querySelector('.btn__t').dataset.text = it.cta || 'Open the room'; go.querySelector('.btn__t').textContent = it.cta || 'Open the room'; }
   $('.viewer__count').textContent = `${pad(i + 1)} / ${pad(n)}`;
 }
 
-export function openViewer(items, index, fromEl) {
+// els: optional list of frames, so closing returns to the photo now on screen
+export function openViewer(items, index, fromEl, els) {
   if (!root) build();
   const reduced = document.documentElement.classList.contains('reduced');
-  state = { items, i: index, from: fromEl, prevFocus: document.activeElement };
+  state = { items, i: index, from: fromEl, els, prevFocus: document.activeElement };
   root.hidden = false; lenisRef.current?.stop(); document.documentElement.classList.add('is-viewing');
   const it = items[index]; fill(it, index, items.length);
   const layer = $('.viewer__layer'); layer.innerHTML = `<img alt="" src="${img(it.n)}">`;
@@ -63,11 +62,9 @@ function go(d) {
   if (!state) return; const n = state.items.length; state.i = (state.i + d + n) % n;
   const it = state.items[state.i]; const layer = $('.viewer__layer');
   const next = new Image(); next.alt = ''; next.src = img(it.n); next.className = 'viewer__in'; layer.append(next);
-  const from = d > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
-  const old = layer.firstElementChild;
-  gsap.fromTo(next, { clipPath: from }, { clipPath: 'inset(0 0 0 0)', duration: 0.9, ease: 'expo.inOut', onComplete: () => { old?.remove(); next.classList.remove('viewer__in'); next.style.clipPath = ''; } });
+  stripes(next, { n: 9, duration: 1, from: d, onComplete: () => { [...layer.children].forEach((x) => { if (x !== next && x.compareDocumentPosition(next) & 4) x.remove(); }); } });
   fill(it, state.i, n);
-  gsap.fromTo(root.querySelectorAll('.viewer__title, .viewer__line, .viewer__facts li'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05 });
+  gsap.fromTo(root.querySelectorAll('.viewer__title, .viewer__line'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05 });
 }
 
 export function close() {
@@ -75,7 +72,7 @@ export function close() {
   const frame = $('.viewer__frame'); const reduced = document.documentElement.classList.contains('reduced');
   const done = () => { root.hidden = true; document.documentElement.classList.remove('is-viewing'); lenisRef.current?.start(); s.prevFocus?.focus?.({ preventScroll: true }); };
   gsap.to(root.querySelectorAll('.viewer__info > *, .viewer__nav, .viewer__close'), { opacity: 0, duration: 0.25 });
-  const r = s.from?.getBoundingClientRect(); const inView = r && r.bottom > 0 && r.top < innerHeight;
+  const r = (s.els?.[s.i] || s.from)?.getBoundingClientRect(); const inView = r && r.bottom > 0 && r.top < innerHeight;
   gsap.to($('.viewer__bg'), { opacity: 0, duration: 0.6, delay: 0.2 });
   if (inView && !reduced) gsap.to(frame, { clipPath: insetFor(r), duration: 0.9, ease: 'expo.inOut', onComplete: done });
   else gsap.to(frame, { opacity: 0, duration: 0.4, onComplete: () => { gsap.set(frame, { opacity: 1 }); done(); } });

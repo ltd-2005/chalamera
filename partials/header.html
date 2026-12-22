@@ -11,12 +11,31 @@
 <div class="curtain" aria-hidden="true"></div>
 <header class="site-header">
   <a class="logo" href="index.html" aria-label="Hotel Chalamera, home">Chalamera</a>
-  <nav class="nav" aria-label="Main">
-    <a href="rooms.html" data-nav="rooms">Rooms</a>
-    <a href="story.html" data-nav="story">Story</a>
-    <a href="dining.html" data-nav="dining">Dining and spa</a>
-    <a href="contact.html" data-nav="contact">Contact</a>
-  </nav>
-  <a class="btn btn--sm" href="contact.html" data-decoy><span class="btn__t" data-text="Book a stay">Book a stay</span></a>
+  <div class="pill">
+    <nav class="nav" aria-label="Main">
+      <a href="rooms.html" data-nav="rooms">Rooms</a>
+      <a href="gallery.html" data-nav="gallery">Gallery</a>
+      <a href="story.html" data-nav="story">Story</a>
+      <a href="dining.html" data-nav="dining">Dining and spa</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+    </nav>
+    <button class="pill__btn" type="button" aria-expanded="false" aria-controls="menu">Menu<span class="pill__i" aria-hidden="true"></span></button>
+  </div>
+  <div class="head__r">
+    <button class="snd-b" type="button" data-sound aria-pressed="false" aria-label="Sound"><span class="snd" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    <a class="btn btn--sm" href="contact.html" data-decoy><span class="btn__t" data-text="Book a stay">Book a stay</span></a>
+  </div>
 </header>
+<div class="menu" id="menu" hidden>
+  <button class="menu__close" type="button">Close</button>
+  <ul class="menu__list serif">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="rooms.html">Rooms <sup>(5)</sup></a></li>
+    <li><a href="gallery.html">Gallery <sup>(30)</sup></a></li>
+    <li><a href="story.html">Story <sup>(5)</sup></a></li>
+    <li><a href="dining.html">Dining and spa</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="menu__foot"><span class="menu__clock"></span><button type="button" data-sound aria-pressed="false"><span class="snd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__t">Turn on your sound</span></button></div>
+</div>
 <div class="cursor" aria-hidden="true"><span>View</span></div>
