@@ -40,7 +40,7 @@ function photo(id, alt = '') {
   im.decode().then(() => im.classList.add('is-in')).catch(() => im.classList.add('is-in'));
   return im;
 }
-const attachPhotos = () => $$('[data-photo]:not([data-done])').forEach((el) => { el.dataset.done = '1'; el.append(photo(+el.dataset.photo, el.dataset.alt || '')); });
+const attachPhotos = () => $$('[data-photo]:not([data-done])').forEach((el) => { el.dataset.done = '1'; el.append(photo(el.dataset.photo, el.dataset.alt || '')); });
 attachPhotos();
 // sections built after the first paint announce themselves
 document.addEventListener('ch:content', () => { attachPhotos(); revealAll(); });

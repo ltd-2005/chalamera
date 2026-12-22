@@ -57,7 +57,7 @@ export function initHome({ gsap, ScrollTrigger }) {
       ScrollTrigger.create({ trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, onUpdate: (s) => { h3.scroll(s.progress); h3.pause(s.progress >= 1); } });
     } catch (e) {
       console.warn('hero poster shown instead of 3D:', e && e.message);
-      const poster = new Image(); poster.alt = ''; poster.className = 'hero__gl'; poster.src = img(1); canvas.replaceWith(poster);
+      const poster = new Image(); poster.alt = ''; poster.className = 'hero__gl'; poster.src = img('house-blue'); canvas.replaceWith(poster);
     }
   })();
 
@@ -75,10 +75,21 @@ function initStrips(gsap, reduced) {
   row.innerHTML = STRIPS.map((s, i) => `<div class="strip" data-i="${i}" role="button" tabindex="0" aria-label="${s.title}"><img alt="" loading="lazy" decoding="async" src="${img(s.n)}"></div>`).join('');
   const strips = $$('.strip', row); let active = -1;
   const title = $('.strips__title'), line = $('.strips__line'), pos = $('.strips__pos');
-  const place = () => { row.style.transform = `translate3d(${-(strips[active].offsetLeft - parseFloat(getComputedStyle(row).paddingLeft))}px,0,0)`; };
+  // the selected strip stands in the middle of the screen, two neighbours on each side; the one that goes round the back fades in
+  const n = strips.length, half = Math.floor(n / 2); const clamp = (a, v, b) => Math.max(a, Math.min(b, v)); const at = [];
+  const place = (instant) => {
+    const w = box.clientWidth, idle = clamp(54, w * 0.07, 120), wide = clamp(150, w * 0.2, 330), gap = parseFloat(getComputedStyle(row).columnGap) || 20;
+    strips.forEach((s, k) => {
+      const d = ((k - active + half + n) % n) - half; const x = d && Math.sign(d) * ((wide + idle) / 2 + gap + (Math.abs(d) - 1) * (idle + gap));
+      const round = instant || at[k] === undefined || Math.abs(d - at[k]) > half;
+      if (round) s.style.transition = 'none'; s.style.setProperty('--x', `${x}px`);
+      if (round) { s.offsetWidth; s.style.transition = ''; if (!instant && at[k] !== undefined && !reduced) s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease' }); }
+      at[k] = d;
+    });
+  };
   function set(i) {
     i = (i + strips.length) % strips.length; if (i === active) return; active = i;
-    strips.forEach((s, k) => s.classList.toggle('is-active', k === active)); place(); setTimeout(place, 1050);
+    strips.forEach((s, k) => s.classList.toggle('is-active', k === active)); place();
     title.innerHTML = STRIPS[active].title.split(' ').map((w) => `<span class="cw">${[...w].map((c) => `<span class="ci">${c}</span>`).join('')}</span>`).join(' ');
     line.textContent = STRIPS[active].line; pos.textContent = `(${pad(active + 1)}/${pad(strips.length)})`;
     const chars = $$('.ci', title); const seen = active; const opened = () => { if (seen === active) { $$('.cw', title).forEach((w) => { w.style.overflow = 'visible'; }); } };
@@ -90,9 +101,9 @@ function initStrips(gsap, reduced) {
   const pickOne = (i) => { set(i); auto(); };
   strips.forEach((s, i) => { s.addEventListener('click', () => pickOne(i)); s.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickOne(i); } }); });
   prev.addEventListener('click', () => pickOne(active - 1)); next.addEventListener('click', () => pickOne(active + 1));
-  mode.addEventListener('click', () => { const on = box.classList.toggle('is-single'); mode.setAttribute('aria-pressed', on); const t = $('.btn__t', mode); t.textContent = t.dataset.text = on ? 'Show all five' : 'One at a time'; place(); setTimeout(place, 1050); });
+  mode.addEventListener('click', () => { const on = box.classList.toggle('is-single'); mode.setAttribute('aria-pressed', on); const t = $('.btn__t', mode); t.textContent = t.dataset.text = on ? 'Show all five' : 'One at a time'; });
   new IntersectionObserver(([e]) => { if (e.isIntersecting) auto(); else clearInterval(timer); }, { threshold: 0.3 }).observe(box);
-  set(0); addEventListener('resize', place);
+  set(0); addEventListener('resize', () => place(true));
 }
 
 // plays when the cover, or the entry gate, lifts

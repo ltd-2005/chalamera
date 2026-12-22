@@ -1,7 +1,6 @@
 import { ROOMS, img } from './data.js';
 import { openRoom } from './grow.js';
-import { pushRows } from './pixel.js';
-import { scramble } from './fx.js';
+import { hoverRows } from './pixel.js';
 const $ = (s, c = document) => c.querySelector(s);
 const VARS = ['up', 'iris', 'left', 'diamond', 'slit', 'right'];
 
@@ -11,11 +10,11 @@ export const growOnClick = (link, slug, from) => link.addEventListener('click', 
   e.preventDefault(); e.stopPropagation(); openRoom(slug, from(link));
 }, true);
 
-// two words with a photo that slides in between them
+// two words with a space between them, where the photo shows on hover
 export const pushRow = ({ a, b, href, src, count, slug = '' }) => `
   <a class="prow serif" href="${href}" data-slug="${slug}"><span class="prow__in"><span class="w">${a}</span><span class="prow__p"><canvas data-src="${src}"></canvas></span><span class="w">${b}</span></span>${count ? `<sup class="prow__n">(${count})</sup>` : ''}</a>`;
 export function wirePush(host) {
-  const rows = [...host.querySelectorAll('.prow')]; pushRows(rows, scramble);
+  const rows = [...host.querySelectorAll('.prow')]; hoverRows(rows);
   return rows;
 }
 
