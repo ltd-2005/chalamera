@@ -6,12 +6,15 @@
 <meta property="og:locale" content="en_CH" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:," />
-<!-- Paint the loading cover before any script runs. It plays on every load, reloads included. -->
+<!-- Before any script runs: the loading cover on a first load or a reload, or a plain curtain when arriving from another page of the site. -->
 <style>
-  html{background:#0F0E0C;overflow-y:scroll}
+  html{background:#0F0E0C;scrollbar-width:none}
+  html::-webkit-scrollbar{display:none}
   html.is-welcome body{overflow:hidden}
   .cover{position:fixed;inset:0;z-index:200;background:#0F0E0C;color:#EDE9E1}
   html:not(.is-welcome) .cover{display:none}
+  .curtain{position:fixed;inset:0;z-index:190;background:#0F0E0C;display:none}
+  html.is-arriving .curtain{display:block}
 </style>
-<script>document.documentElement.classList.add('is-welcome');</script>
-<noscript><style>.cover{display:none!important}html,body{background:#EDE9E1}html.is-welcome body{overflow:auto}[data-lines],[data-fade],[data-chars],[data-scrub]{visibility:visible!important;opacity:1!important}[data-img]{clip-path:none!important}.ph img{opacity:1!important}</style></noscript>
+<script>(function(){var s=sessionStorage,n=performance.getEntriesByType('navigation')[0];var inside=s.getItem('ch-nav')||(n&&n.type==='back_forward');s.removeItem('ch-nav');document.documentElement.classList.add(inside?'is-arriving':'is-welcome')})();</script>
+<noscript><style>.cover,.curtain,.sbar{display:none!important}html{scrollbar-width:auto}html,body{background:#EDE9E1}html.is-welcome body{overflow:auto}[data-lines],[data-fade],[data-chars],[data-scrub]{visibility:visible!important;opacity:1!important}[data-img]{clip-path:none!important}.ph img{opacity:1!important}</style></noscript>

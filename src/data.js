@@ -56,7 +56,7 @@ export const ROOMS = [
     slug: 'stueva-alba', no: '01', name: ['Stüva', 'Alba'], size: '28 m²', guests: '2', bed: 'King bed', from: 'CHF 420',
     tag: 'Pine-panelled double with a slope view',
     lines: [
-      'Our smallest room is panelled in pale stone pine that smells of the forest after rain.',
+      'Our smallest room is panelled in <b>pale stone pine</b> that smells of <b class="hl">the forest after rain.</b>',
       'A deep window seat looks over the Val Chalamera, and the bathroom holds a round copper tub.',
     ],
     photos: [4, 5, 6],
@@ -66,7 +66,7 @@ export const ROOMS = [
     slug: 'chesa-suite', no: '02', name: ['Chesa', 'Suite'], size: '54 m²', guests: '2 to 3', bed: 'King bed and daybed', from: 'CHF 690',
     tag: 'Two floors, a tiled stove, a quiet desk',
     lines: [
-      'The original post master\'s apartment, with a green glazed stove that heats the whole floor.',
+      'The original post master\'s apartment, with <b class="hl">a green glazed stove</b> that heats the whole floor.',
       'Sleep upstairs under the beams, read downstairs by the window.',
     ],
     photos: [7, 8, 9],
@@ -77,7 +77,7 @@ export const ROOMS = [
     tag: 'The old barn, turned into glass and timber',
     lines: [
       'We kept the hand-hewn beams and the hay door, and added a wall of glass toward the meadow.',
-      'It is the most open room in the house, and the quietest.',
+      'It is the most open room in the house, <b class="hl">and the quietest.</b>',
     ],
     photos: [10, 11, 12],
     facts: ['Double-height glass', 'Original beams', 'Oak and concrete bath', 'Meadow view'],
@@ -87,7 +87,7 @@ export const ROOMS = [
     tag: 'Corner suite above the lake',
     lines: [
       'Two walls of windows face the Lai da Chalamera, which freezes from December to April.',
-      'A stone bath sits beside the glass, so you can watch the weather from the water.',
+      'A stone bath sits beside the glass, so you can <b class="hl">watch the weather from the water.</b>',
     ],
     photos: [13, 14, 15],
     facts: ['Lake view', 'Stone bath', 'Corner windows', 'Breakfast in room'],
@@ -96,7 +96,7 @@ export const ROOMS = [
     slug: 'piz-suite', no: '05', name: ['Piz', 'Suite'], size: '96 m²', guests: '2 to 4', bed: 'Two king beds', from: 'CHF 1,350',
     tag: 'The top floor with a terrace to the peaks',
     lines: [
-      'The whole top floor, with a fireplace, a long terrace and sunrise on the three peaks.',
+      'The whole top floor, with a fireplace, a long terrace and <b class="hl">sunrise on the three peaks.</b>',
       'Breakfast, a private sauna and a bottle of the village\'s own gentian spirit are included.',
     ],
     photos: [16, 17, 18],
@@ -112,16 +112,17 @@ export const STRIPS = [
   { n: 30, title: 'Night sky', line: 'No streetlights in the whole valley.' },
 ];
 
-export const MARQUEE_A = ['Stone pine', 'Tiled stoves', 'Slow breakfasts', 'Gentian spirit', 'Wool and linen', 'Copper baths'];
-export const MARQUEE_B = ['Skiing', 'Snowshoes', 'Frozen lake', 'Post bus', 'Alpine cheese', 'Night sky', 'Sledding'];
+// Marquees by name: words, and the photos shown as small tiles between them (never people)
+export const MARQUEES = {
+  house: [['Stone pine', 'Tiled stoves', 'Slow breakfasts', 'Gentian spirit', 'Wool and linen', 'Copper baths'], [2, 8, 22, 3, 5, 6]],
+  valley: [['Skiing', 'Snowshoes', 'Frozen lake', 'Post bus', 'Night sky', 'Sledding'], [27, 21, 29, 26, 30, 1]],
+  stay: [['Come up', 'Stay a while', 'Take the post bus', 'Bring wool socks', 'Leave the car'], [26, 28, 21, 5, 27]],
+  rooms: [['Stüva Alba', 'Chesa Suite', 'Stalla Loft', 'Lai Suite', 'Piz Suite'], [4, 7, 10, 13, 16]],
+  table: [['Venison', 'Alpine cheese', 'Bread at five', 'Pickled berries', 'Warm water', 'One lamp'], [23, 22, 12, 28, 24, 25]],
+};
 
 
-// Invented numbers for the charts and the map.
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const SNOW = [92, 118, 104, 61, 8, 0, 0, 0, 0, 14, 38, 70]; // cm on the valley floor
-export const OCC = [92, 96, 88, 54, 0, 62, 84, 90, 74, 58, 0, 81]; // % of rooms booked, 0 = closed
-export const TEMP = [[-12, -2], [-11, 0], [-8, 4], [-4, 8], [0, 13], [3, 17], [5, 20], [5, 19], [2, 15], [-1, 10], [-6, 3], [-10, -1]]; // [low, high] C
-export const SUN = [5.1, 6.4, 6.8, 6.5, 6.2, 7.0, 8.1, 7.6, 6.9, 5.6, 3.9, 4.2]; // hours a day
+// Invented numbers for the stats and the map.
 export const STATS = [
   { v: 1780, suffix: ' m', label: 'above the sea' },
   { v: 34, suffix: '', label: 'rooms and suites' },

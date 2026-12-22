@@ -8,8 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "placeholders": "node scripts/placeholders.mjs",
-    "prompts": "node scripts/prompts.mjs",
-    "photos": "node scripts/photos.mjs"
+    "textures": "node scripts/textures.mjs",
+    "prompts": "node scripts/prompts.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.6",

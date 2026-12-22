@@ -128,44 +128,36 @@ export async function startHero(canvas) {
     } catch { /* keep the placeholder */ }
   }
 
-  /* pixel mosaic: big blocks break into smaller ones and clear; the pointer turns blocks back on, and they fade */
+  /* pixel mosaic: big blocks break into smaller ones and clear; once clear, the picture stays sharp */
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: software ? 0 : 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  let gw = 1, gh = 1, heat = new Float32Array(1), bytes = new Uint8Array(1), heatTex = new THREE.DataTexture(bytes, 1, 1, THREE.RedFormat);
   const quadM = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
-    uniforms: { t: { value: target.texture }, heat: { value: heatTex }, res: { value: new THREE.Vector2() }, grid: { value: new THREE.Vector2(1, 1) }, cell: { value: 64 }, clear: { value: 0 }, keep: { value: 1 } },
+    uniforms: { t: { value: target.texture }, res: { value: new THREE.Vector2() }, cell: { value: 64 }, clear: { value: 0 } },
     vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: `uniform sampler2D t, heat; uniform vec2 res, grid; uniform float cell, clear, keep;
+    fragmentShader: `uniform sampler2D t; uniform vec2 res; uniform float cell, clear;
       float h(vec2 p){ return fract(sin(dot(p, vec2(41.3,289.1))) * 23758.54); }
       vec3 block(vec2 f, float s){ vec2 c = (floor(f / s) + .5) * s; return textureLod(t, clamp(c / res, vec2(.002), vec2(.998)), max(0., log2(s) - 1.)).rgb; }
       void main(){
         vec2 f = gl_FragCoord.xy; float big = cell * 2.;
         float k1 = clear * 1.7 - h(floor(f / big)) * .5; float k2 = clear * 1.7 - h(floor(f / cell) + 9.) * .6; float k3 = clear * 1.7 - h(floor(f / (cell * .5)) + 4.) * .7;
         float s = k1 < .35 ? big : k2 < .6 ? cell : k3 < .98 ? cell * .5 : 0.;
-        vec2 g = floor(f / cell); float e = f.x / res.x;
-        if (h(g + 2.) < keep * (.34 * smoothstep(.16, .0, e) + .3 * smoothstep(.9, 1., e))) s = max(s, h(g + 5.) < .5 ? cell : cell * .5);
-        float w = texture2D(heat, (floor(f / (cell * .5)) + .5) / grid).r;
-        if (w > .12) s = max(s, w > .55 ? cell : cell * .5);
         gl_FragColor = vec4(s > 0. ? block(f, s) : texture2D(t, f / res).rgb, 1.);
         #include <colorspace_fragment>
       }`,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadM); quad.frustumCulled = false; const flatCam = new THREE.Camera(); const quadScene = new THREE.Scene(); quadScene.add(quad);
 
-  let dirty = true, visible = true, paused = false, raf = 0, hot = false;
+  let dirty = true, visible = true, paused = false, raf = 0;
   const col = (v) => new THREE.Color(v);
   const cur = { top: col(m0.top), low: col(m0.low), sun: col(m0.sun), pos: new THREE.Vector3(...m0.pos), int: m0.int, amb: m0.amb, stars: 0 };
   const to = { top: col(m0.top), low: col(m0.low), sun: col(m0.sun), pos: new THREE.Vector3(...m0.pos), int: m0.int, amb: m0.amb, stars: 0 };
-  let scrollT = 0, scrollC = 0; const lookT = { x: 0, y: 0 }, lookC = { x: 0, y: 0 }; let moodLeft = 1;
+  let scrollT = 0, scrollC = 0; let moodLeft = 1;
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     const dpr = Math.min(window.devicePixelRatio, dprCap); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     const W = canvas.width, H = canvas.height; target.setSize(W, H); quadM.uniforms.res.value.set(W, H);
     const cell = Math.max(24, Math.round(W / (w < 700 ? 9 : 22))); quadM.uniforms.cell.value = cell;
-    gw = Math.ceil(W / (cell / 2)); gh = Math.ceil(H / (cell / 2)); heat = new Float32Array(gw * gh); bytes = new Uint8Array(gw * gh);
-    heatTex.dispose(); heatTex = new THREE.DataTexture(bytes, gw, gh, THREE.RedFormat); heatTex.unpackAlignment = 1; heatTex.needsUpdate = true; quadM.uniforms.heat.value = heatTex;
-    quadM.uniforms.grid.value.set(gw, gh);
     camera.aspect = w / h; camera.fov = w / h < 1 ? 46 : 34; camera.updateProjectionMatrix(); dirty = true; kick();
   }
 
@@ -177,21 +169,16 @@ export async function startHero(canvas) {
       cur.int += (to.int - cur.int) * k; cur.amb += (to.amb - cur.amb) * k; cur.stars += (to.stars - cur.stars) * k; moving = true;
     }
     if (Math.abs(scrollT - scrollC) > 0.0005) { scrollC += (scrollT - scrollC) * 0.14; moving = true; }
-    if (Math.abs(lookT.x - lookC.x) + Math.abs(lookT.y - lookC.y) > 0.001) { lookC.x += (lookT.x - lookC.x) * 0.06; lookC.y += (lookT.y - lookC.y) * 0.06; moving = true; }
     if (moving || dirty) {
       skyM.uniforms.top.value.copy(cur.top); skyM.uniforms.low.value.copy(cur.low); skyM.uniforms.stars.value = cur.stars; scene.fog.color.copy(cur.low);
       hemi.color.copy(cur.top).lerp(cur.low, 0.2); hemi.intensity = cur.amb * 2; sun.color.copy(cur.sun); sun.position.copy(cur.pos); sun.intensity = cur.int;
       const wide = camera.aspect < 1 ? -1.4 : 0;
-      camera.position.set(lookC.x * 3 + scrollC * 1.5 + wide, 5.2 - lookC.y * 1.6 - scrollC * 1.4, 25 - scrollC * 9);
-      camera.lookAt(lookC.x * 0.8 + wide * 0.9, 5.9 - scrollC * 2.2, -10);
+      camera.position.set(scrollC * 1.5 + wide, 5.2 - scrollC * 1.4, 25 - scrollC * 9);
+      camera.lookAt(wide * 0.9, 5.9 - scrollC * 2.2, -10);
       renderer.setRenderTarget(target); renderer.render(scene, camera); renderer.setRenderTarget(null); dirty = false;
     }
-    if (hot) {
-      let any = false; for (let i = 0; i < heat.length; i++) if (heat[i] > 0) { heat[i] = heat[i] < 0.03 ? 0 : heat[i] * 0.955; any = any || heat[i] > 0; bytes[i] = heat[i] * 255; }
-      heatTex.needsUpdate = true; hot = any;
-    }
     renderer.render(quadScene, flatCam);
-    if (moving || hot) kick();
+    if (moving) kick();
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -213,16 +200,7 @@ export async function startHero(canvas) {
   return {
     mood(i) { const m = MOODS[i % MOODS.length]; to.top.set(m.top); to.low.set(m.low); to.sun.set(m.sun); to.pos.set(...m.pos); to.int = m.int; to.amb = m.amb; to.stars = m.stars; moodLeft = 1; kick(); },
     scroll(t) { scrollT = Math.min(1, Math.max(0, t)); kick(); },
-    look(x, y) { lookT.x = x; lookT.y = y; kick(); },
     pause(v) { if (paused === v) return; paused = v; if (!v) kick(); },
     clear(v) { quadM.uniforms.clear.value = v; kick(); },
-    // x, y in 0..1 from the top left
-    touch(x, y) {
-      const cx = x * canvas.width / (quadM.uniforms.cell.value / 2), cy = (1 - y) * canvas.height / (quadM.uniforms.cell.value / 2); const R = 2.6;
-      for (let j = Math.max(0, Math.floor(cy - R)); j <= Math.min(gh - 1, cy + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(gw - 1, cx + R); i++) {
-        const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy); if (d < R && hash(i, j) > d / R * 0.8) heat[j * gw + i] = Math.max(heat[j * gw + i], 1 - d / R * 0.6);
-      }
-      hot = true; kick();
-    },
   };
 }
