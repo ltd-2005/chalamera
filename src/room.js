@@ -10,7 +10,6 @@ export function initRoom(env) { renderRoom($('main'), new URLSearchParams(locati
 export function renderRoom(main, slug, { gsap, ScrollTrigger }) {
   const i = Math.max(0, ROOMS.findIndex((r) => r.slug === slug));
   const r = ROOMS[i]; const next = ROOMS[(i + 1) % ROOMS.length];
-  document.title = `${r.name.join(' ')} | Hotel Chalamera`;
   $('meta[name="description"]')?.setAttribute('content', `${r.name.join(' ')} at Hotel Chalamera: ${r.tag.toLowerCase()}. ${r.size}, ${r.bed.toLowerCase()}, from ${r.from} a night.`);
   main.dataset.slug = r.slug;
   main.innerHTML = `<section class="room-hero"><a class="room-hero__close" href="rooms.html" aria-label="Close the room"><span></span><span></span></a><h1 class="room-hero__t serif"></h1></section><div class="room-rest"></div>`;
