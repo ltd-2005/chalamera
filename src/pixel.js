@@ -23,6 +23,14 @@ export async function sharpen(canvas, src, { duration = 0.75, steps = [5, 9, 16,
   return gsap.to(o, { v: steps.length, duration, ease: 'none', onUpdate: () => { if (run !== canvas._run) return; const i = Math.floor(o.v); if (i !== at) { at = i; paint(steps[i] || 0); } } });
 }
 
+/* The next picture swipes in from the side and pushes the one before it out. Both move together, so the frame is never empty. */
+export function swipe(frame, next, { duration = 0.9, from = 1 } = {}) {
+  const old = [...frame.children].filter((x) => x !== next); gsap.killTweensOf([...old, next]); frame.append(next);
+  if (document.documentElement.classList.contains('reduced')) { old.forEach((x) => x.remove()); gsap.set(next, { xPercent: 0 }); return; }
+  old.slice(0, -1).forEach((x) => x.remove()); const last = old.at(-1); const o = { duration, ease: 'power3.inOut' };
+  gsap.fromTo(next, { xPercent: 100 * from }, { xPercent: 0, ...o }); if (last) gsap.fromTo(last, { xPercent: 0 }, { xPercent: -100 * from, ...o, onComplete: () => last.remove() });
+}
+
 /* One clip-path polygon made of bars that all widen together, a little apart. */
 export function stripes(el, { n = 7, duration = 0.8, from = 1, onComplete } = {}) {
   gsap.killTweensOf(el._st || (el._st = { v: 0 }));

@@ -18,7 +18,7 @@ function uses(p) {
   if (p.key === 'tx-pine') return [{ where: 'Background of the Rooms, room and not-found pages, repeated', crop: null }];
   for (const [page, s] of Object.entries(html)) { const m = s.match(new RegExp(`ph--(\\d+)"[^>]*data-photo="${p.key}"`)); if (m) add(`${page} page`, null); }
   for (const r of ROOMS) { const i = r.photos.indexOf(p.key); if (i === 0) { add(`${r.name.join(' ')}: full-screen top of the room page`, 9 / 19.5); add('Rooms page tile', 4 / 5); add('Home hero, tall oval', 5 / 8); add(`Rooms page headline "${r.name.join(' [photo] ')}"`, 1.78); } else if (i > 0) add(`${r.name.join(' ')} page`, null); }
-  if (p.key === 'house-blue') add('Home hero when 3D is not available, full screen', 9 / 19.5);
+  if (p.key === 'house-blue' || p.key === 'house-day') add('Top of the home page, full screen (both pictures share one camera position and fade into each other)', 9 / 19.5);
   if (STRIPS.some((s) => s.n === p.key)) { add('Home strip while waiting, a tall sliver', 0.26); add('Home strip shown one at a time, very wide', 2.4); }
   if (['lantern', 'first-tracks', 'stove-fire', 'night-roof'].includes(p.key)) add('Opening film', 3 / 4);
   for (const x of INDEX) if (x.photo === p.key) add(`Home headline "${title(x.a)} [photo] ${x.b}"`, 1.78);
@@ -56,7 +56,7 @@ const range = (ids) => (ids.length > 1 ? `${ids[0]} to ${ids.at(-1)}` : `${ids[0
 const ext = (p) => (/^door|footer-near/.test(p.key) ? 'png' : 'jpg'); const file = (p) => `${p.id}-${p.slug}.${ext(p)}`; const at = (i) => PHOTOS[i - 1];
 const people = PHOTOS.filter((p) => BRIEFS[p.key].people);
 
-const md = [`# Hotel Chalamera: ${PHOTOS.length} image prompts`, `The site uses exactly these ${PHOTOS.length} different pictures: ${PHOTOS.filter((p) => !/^(tx|door|footer)/.test(p.key)).length} photos, ${PHOTOS.filter((p) => p.key.startsWith('footer')).length} layers of the footer view, ${PHOTOS.filter((p) => p.key.startsWith('door')).length} footer shutters and ${PHOTOS.filter((p) => p.key.startsWith('tx')).length} background textures. The 3D valley at the top of the home page and the faint linen, red check and grain behind the text are drawn by code and need no picture. Each prompt is complete on its own. Copy the text in its box, paste it into the image generator and add nothing.`,
+const md = [`# Hotel Chalamera: ${PHOTOS.length} image prompts`, `The site uses exactly these ${PHOTOS.length} different pictures: ${PHOTOS.filter((p) => !/^(tx|door|footer)/.test(p.key)).length} photos, ${PHOTOS.filter((p) => p.key.startsWith('footer')).length} layers of the footer view, ${PHOTOS.filter((p) => p.key.startsWith('door')).length} footer shutters and ${PHOTOS.filter((p) => p.key.startsWith('tx')).length} background textures. The faint linen, red check and grain behind the text are drawn by code and need no picture. Each prompt is complete on its own. Copy the text in its box, paste it into the image generator and add nothing.`,
   '## How to use this file', [
     '1. Work batch by batch, in one sitting, with the same tool and the same settings.',
     `2. Set the aspect ratio in the tool as well as in the prompt. If it has no 4:5, use 3:4. If it has no 3:5, use 9:16. The site trims the small difference.`,

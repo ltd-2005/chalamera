@@ -1,7 +1,7 @@
 // Shell pieces: menu, sound, sticky list, entry gate.
 import gsap from 'gsap';
-import { HOTEL, img } from './data.js';
-import { sharpen, preload } from './pixel.js';
+import { HOTEL, img, photoOf, focusOf } from './data.js';
+import { swipe } from './pixel.js';
 
 const root = document.documentElement;
 const $ = (s, c = document) => c.querySelector(s);
@@ -93,9 +93,9 @@ export function gate() {
       <div class="gate__a"><button class="btn btn--light btn--lg gate__enter" type="button"><span class="btn__t" data-text="Enter">Enter</span></button></div>
       <button class="gate__snd" type="button" data-sound aria-pressed="false"><span class="snd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__t">Turn on your sound</span></button>
     </div>
-    <div class="film" hidden><div class="film__f"><canvas></canvas></div><p class="film__t"></p></div>
+    <div class="film" hidden><div class="film__f"></div><p class="film__t"></p></div>
     <button class="gate__skip" type="button">Skip</button>`;
-  document.body.append(g); FILM.forEach(([n]) => preload(img(n, 'm')));
+  document.body.append(g); const frames = FILM.map(([n]) => { const im = new Image(); im.alt = photoOf(n).title; im.src = img(n, 'm'); im.style.objectPosition = focusOf(n); im.decode().catch(() => {}); return im; });
   const parts = $$('.gate__in > *', g); const r = reduced();
   if (!r) { gsap.from($('.gate__sig path', g), { strokeDasharray: '1 1', strokeDashoffset: 1, duration: 1.6, ease: 'power2.inOut' }); gsap.from(parts.slice(1), { yPercent: 60, rotationX: -80, opacity: 0, transformPerspective: 700, transformOrigin: '50% 100%', duration: 1, ease: 'expo.out', stagger: 0.12, delay: 0.5 }); }
   $('.gate__enter', g).focus({ preventScroll: true });
@@ -106,14 +106,14 @@ export function gate() {
     addEventListener('keydown', key); $('.gate__skip', g).addEventListener('click', end);
     $('.gate__enter', g).addEventListener('click', () => {
       if (r) { end(); return; }
-      const film = $('.film', g), f = $('.film__f', g), t = $('.film__t', g), c = $('canvas', g);
+      const film = $('.film', g), f = $('.film__f', g), t = $('.film__t', g);
       gsap.to('.gate__in', { opacity: 0, duration: 0.35, onComplete: () => { $('.gate__in', g).hidden = true; film.hidden = false; $('.gate__skip', g).focus({ preventScroll: true }); play(0); } });
       const play = (i) => {
         if (over) return; if (i === FILM.length) { end(); return; }
-        const [n, line] = FILM[i]; t.textContent = line; sharpen(c, img(n, 'm'), { duration: 0.8 });
-        gsap.fromTo(f, { clipPath: i % 2 ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut' });
-        gsap.fromTo(t, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.15 });
-        timers.push(setTimeout(() => gsap.to(t, { opacity: 0, duration: 0.25 }), 1500), setTimeout(() => play(i + 1), 1800));
+        const [n, line] = FILM[i]; t.textContent = line; const im = frames[i];
+        if (i) swipe(f, im, { duration: 0.95 }); else { f.append(im); gsap.fromTo(f, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power3.inOut' }); }
+        gsap.fromTo(t, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.35 });
+        timers.push(setTimeout(() => gsap.to(t, { opacity: 0, duration: 0.3 }), 2000), setTimeout(() => play(i + 1), 2250));
       };
     });
   });

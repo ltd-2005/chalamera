@@ -159,7 +159,8 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 .page { position: relative; z-index: 1; background: var(--grain) 0 0 / 220px, var(--linen) 0 0 / 360px, color-mix(in srgb, var(--bg) 99.4%, transparent); transition: background-color .7s var(--ease); }
 .hero__stage { position: absolute; inset: 0; overflow: hidden; background: #24324a; color: #F6F2EA; }
 .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero__shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60vw 46svh at 0% 100%, rgba(12, 15, 24, .82), rgba(12, 15, 24, 0)), linear-gradient(180deg, rgba(12, 15, 24, .5), rgba(12, 15, 24, .16) 55%, rgba(12, 15, 24, .42)); }
+.hero__snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero__shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(62vw 34svh at 50% 38%, rgba(12, 15, 24, .42), rgba(12, 15, 24, 0)), radial-gradient(max(60vw, 340px) 40svh at 0% 88%, rgba(12, 15, 24, .5), rgba(12, 15, 24, 0)), radial-gradient(60vw 46svh at 0% 100%, rgba(12, 15, 24, .82), rgba(12, 15, 24, 0)), linear-gradient(180deg, rgba(12, 15, 24, .5), rgba(12, 15, 24, .16) 55%, rgba(12, 15, 24, .42)); }
 .hero__title { position: absolute; left: 0; right: 0; top: 15svh; text-align: center; font-size: min(8.3vw, 19svh); white-space: nowrap; pointer-events: none; }
 .hero__title .l { display: block; }
 .kch { display: inline-block; font-variation-settings: 'opsz' 144; } .hero__title .l1, .hero__title .l3 { font-weight: 220; } .hero__title .l2 { font-weight: 640; }
@@ -489,5 +490,5 @@ html.is-gate body { overflow: hidden; }
 .gate__t { font-family: var(--serif); font-variation-settings: 'opsz' 72; font-weight: 250; font-size: clamp(30px, 4.2vw, 68px); line-height: 1.06; letter-spacing: -.02em; max-width: 17ch; }
 .gate__snd { display: flex; gap: 12px; align-items: center; font-size: 14px; padding: 8px; }
 .gate__skip { position: absolute; right: var(--m); bottom: 24px; padding: 8px 0; font-size: 14px; border-bottom: 1px solid currentColor; }
-.film { display: grid; justify-items: center; gap: 28px; } .film__f { width: min(46svh, 70vw); aspect-ratio: 3 / 4; overflow: hidden; } .film__f canvas { width: 100%; height: 100%; }
+.film { display: grid; justify-items: center; gap: 28px; } .film__f { position: relative; width: min(50svh, 76vw); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; } .film__f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film__t { font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 2.2vw, 34px); min-height: 1.4em; padding-inline: 20px; }

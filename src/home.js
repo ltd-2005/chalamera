@@ -2,8 +2,9 @@ import { HOTEL, ROOMS, STRIPS, INDEX, img } from './data.js';
 import { setPhoto } from './photo.js';
 import { openRoom } from './grow.js';
 import { pushRow, wirePush } from './rooms.js';
-import { stripes } from './pixel.js';
+import { swipe } from './pixel.js';
 import { ARROW } from './ui.js';
+import { snow } from './footer.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -34,13 +35,13 @@ export function initHome({ gsap, ScrollTrigger }) {
   const pick = $('.hero__pick'), rest = [$('.hero__meta'), $('.hero__lead')];
   if (!reduced) { gsap.set(chars, { yPercent: 70, rotationX: -96, transformPerspective: 900, transformOrigin: '50% 100%' }); gsap.set(rest, { clipPath: 'inset(0% 100% 0% 0%)' }); gsap.set(pick, { clipPath: 'inset(100% -20% -20% -20%)' }); }
 
-  // the oval cycles the five rooms; each slide brings its own light to the valley behind
+  // the oval cycles the five rooms; each slide brings its own light to the house behind
   const oval = $('.oval'), oin = $('.oval__in'), go = $('.oval__go'), count = $('.hero__count'), cap = $('.oval__cap'); go.innerHTML = ARROW;
   const imgs = ROOMS.map((r) => { const im = new Image(); im.alt = ''; return setPhoto(im, r.photos[0], 480); });
-  let h3 = null, idx = 0;
+  let photo = null, idx = 0;
   const slide = (first) => {
-    count.textContent = `(${pad(idx + 1)}/${pad(ROOMS.length)})`; cap.textContent = ROOMS[idx].name.join(' '); oval.href = `room.html?r=${ROOMS[idx].slug}`; h3?.mood(idx);
-    const im = imgs[idx]; oin.append(im); if (!first) stripes(im, { n: 6, duration: 1.1 });
+    count.textContent = `(${pad(idx + 1)}/${pad(ROOMS.length)})`; cap.textContent = ROOMS[idx].name.join(' '); oval.href = `room.html?r=${ROOMS[idx].slug}`; photo?.mood(idx);
+    const im = imgs[idx]; if (first) oin.append(im); else swipe(oin, im, { duration: 1.1 });
   };
   slide(true);
   setInterval(() => { if (!document.hidden && scrollY < innerHeight && $('.hero').getClientRects().length && !document.querySelector('.grow')) { idx = (idx + 1) % ROOMS.length; slide(); } }, 4500);
@@ -50,14 +51,14 @@ export function initHome({ gsap, ScrollTrigger }) {
   const stage = $('.hero__stage'), canvas = $('.hero__gl');
   // the hero shrinks into a card while the page slides over it
   if (!reduced) gsap.fromTo(stage, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: () => `inset(${innerHeight * 0.13}px ${innerWidth * 0.09}px ${innerHeight * 0.13}px ${innerWidth * 0.09}px round 14px)`, ease: 'none', scrollTrigger: { trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } });
-  heroParts = { chars, pick, rest, reduced, h3: null };
+  heroParts = { chars, pick, rest, reduced, photo: null };
   const ready = (async () => {
     try {
-      const { startHero } = await import('./hero3d.js');
-      h3 = await startHero(canvas); heroParts.h3 = h3; if (reduced) h3.clear(1);
-      ScrollTrigger.create({ trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, onUpdate: (s) => { h3.scroll(s.progress); h3.pause(s.progress >= 1); } });
+      const { startHero } = await import('./hero.js');
+      photo = await startHero(canvas); heroParts.photo = photo; photo.mood(idx); if (reduced) photo.still();
+      ScrollTrigger.create({ trigger: '.page', start: 'top bottom', end: 'top top', scrub: true, onUpdate: (s) => { photo.scroll(s.progress); photo.pause(s.progress >= 1); } });
     } catch (e) {
-      console.warn('hero poster shown instead of 3D:', e && e.message);
+      console.warn('plain hero photo shown:', e && e.message);
       const poster = new Image(); poster.alt = ''; poster.className = 'hero__gl'; poster.src = img('house-blue'); canvas.replaceWith(poster);
     }
   })();
@@ -110,7 +111,7 @@ function initStrips(gsap, reduced) {
 // plays when the cover, or the entry gate, lifts
 export function enterHero() {
   if (!heroParts || !G) return; const { chars, pick, rest, reduced } = heroParts; if (reduced) return;
-  const o = { v: 0 }; G.to(o, { v: 1, duration: 2.6, ease: 'power1.inOut', onUpdate: () => heroParts.h3?.clear(o.v) });
+  const flakes = $('.hero__snow'); if (flakes) snow(flakes, G, { stars: false, amount: 0.7, active: () => scrollY < innerHeight * 1.1 }); const o = { v: 0 }; G.to(o, { v: 1, duration: 2.6, ease: 'power1.inOut', onUpdate: () => heroParts.photo?.clear(o.v) });
   G.to(chars, { yPercent: 0, rotationX: 0, duration: 1.4, ease: 'expo.out', stagger: 0.03, delay: 0.35, onComplete: () => $$('.hero__title .lm').forEach((m) => m.classList.add('is-open')) });
   G.to(rest, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', stagger: 0.12, delay: 0.8, clearProps: 'clipPath' });
   G.to(pick, { clipPath: 'inset(-20% -20% -20% -20%)', duration: 1.4, ease: 'expo.inOut', delay: 0.7, clearProps: 'clipPath' });
