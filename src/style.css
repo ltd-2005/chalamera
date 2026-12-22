@@ -457,7 +457,7 @@ html.is-viewing .cursor { z-index: 170; }
 .prow.is-on .prow__f { opacity: 1; transform: none; transition: transform .5s cubic-bezier(.34, 1.45, .64, 1) .06s, opacity .1s .06s; }
 .prow:hover, .prow:focus-visible { color: var(--hl); }
 .prow__n { font: 400 14px var(--sans); letter-spacing: 0; margin-top: .9em; } .prow.is-on .prow__n { color: var(--hl); }
-@media (max-width: 560px) { .prow { --fs: 11.4vw; } .prow__n { margin-top: .3em; font-size: 12px; } }
+@media (max-width: 560px) { .prow { --fs: 11.4vw; --part: calc(var(--fs) * .64); } .prow__n { margin-top: .3em; font-size: 12px; } }
 
 /* ---------- the photo that grows into a page ---------- */
 .grow { position: fixed; inset: 0; z-index: 130; overflow: hidden; background: #2a2723; } .grow img { width: 100%; height: 100%; object-fit: cover; }

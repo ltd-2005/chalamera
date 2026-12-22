@@ -53,7 +53,7 @@ export function stripes(el, { n = 7, duration = 0.8, from = 1, onComplete } = {}
 export function hoverRows(rows) {
   const on = (r) => { if (r.classList.contains('is-on')) return; r.classList.add('is-on'); const c = r.querySelector('canvas'); sharpen(c, c.dataset.src, { duration: 0.42, steps: [6, 11, 20, 38, 70] }); };
   const off = (r) => r.classList.remove('is-on');
-  const touch = matchMedia('(hover: none)').matches; const io = touch && new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? on : off)(e.target)), { rootMargin: '-44% 0px -44% 0px' });
+  const touch = matchMedia('(hover: none)').matches; const io = touch && new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? on : off)(e.target)), { rootMargin: '-50% 0px -50% 0px' });
   rows.forEach((r) => {
     preload(r.querySelector('canvas').dataset.src);
     if (touch) { io.observe(r); return; }
