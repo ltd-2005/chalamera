@@ -10,9 +10,9 @@ export const growOnClick = (link, slug, from) => link.addEventListener('click', 
   e.preventDefault(); e.stopPropagation(); openRoom(slug, from(link));
 }, true);
 
-// two words with a space between them, where the photo shows on hover
+// two words that part on hover to let the photo in
 export const pushRow = ({ a, b, href, src, count, slug = '' }) => `
-  <a class="prow serif" href="${href}" data-slug="${slug}"><span class="prow__in"><span class="w">${a}</span><span class="prow__p"><canvas data-src="${src}"></canvas></span><span class="w">${b}</span></span>${count ? `<sup class="prow__n">(${count})</sup>` : ''}</a>`;
+  <a class="prow serif" href="${href}" data-slug="${slug}"><span class="prow__in"><span class="w">${a}</span><span class="prow__p"><span class="prow__f"><canvas data-src="${src}"></canvas></span></span><span class="w">${b}</span></span>${count ? `<sup class="prow__n">(${count})</sup>` : ''}</a>`;
 export function wirePush(host) {
   const rows = [...host.querySelectorAll('.prow')]; hoverRows(rows);
   return rows;
@@ -21,7 +21,7 @@ export function wirePush(host) {
 export function initRooms() {
   const push = $('#push');
   push.innerHTML = ROOMS.map((r) => pushRow({ a: r.name[0], b: r.name[1], href: `room.html?r=${r.slug}`, src: img(r.photos[0], 's'), slug: r.slug })).join('');
-  wirePush(push).forEach((r) => growOnClick(r, r.dataset.slug, (el) => $('.prow__p', el)));
+  wirePush(push).forEach((r) => growOnClick(r, r.dataset.slug, (el) => $('.prow__f', el)));
   const grid = $('#tiles');
   grid.innerHTML = ROOMS.map((r, i) => `
     <a class="tile" href="room.html?r=${r.slug}" data-view data-slug="${r.slug}">

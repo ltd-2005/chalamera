@@ -48,7 +48,7 @@ export function stripes(el, { n = 7, duration = 0.8, from = 1, onComplete } = {}
   gsap.to(st, { v: 1, duration, ease: 'power3.inOut', onUpdate: draw, onComplete: () => { el.style.clipPath = 'none'; onComplete?.(); } });
 }
 
-/* Title rows keep an open space between their words. The photo shows only while the row is pointed at (or reached by keyboard),
+/* Title rows read as normal text. While a row is pointed at (or reached by keyboard) its words part and the photo pops in between,
    clearing quickly from pixel blocks. Touch screens have no hover, so there the row nearest the middle shows its photo. */
 export function hoverRows(rows) {
   const on = (r) => { if (r.classList.contains('is-on')) return; r.classList.add('is-on'); const c = r.querySelector('canvas'); sharpen(c, c.dataset.src, { duration: 0.42, steps: [6, 11, 20, 38, 70] }); };
