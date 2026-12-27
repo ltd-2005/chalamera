@@ -135,6 +135,9 @@ function splitChars(el) {
 }
 // lines tip up from lying flat, hinged on their lower edge
 const FLIP = { yPercent: 70, rotationX: -96, transformPerspective: 900, transformOrigin: '50% 100%' };
+const FLAT = { yPercent: 0, rotationX: 0, ease: 'expo.out', clearProps: 'transform,transformOrigin' };
+// until then they wait below their mask, untilted: anything tilted in 3D holds a graphics layer of its own, on every frame of the scroll
+const WAIT = { yPercent: 145 };
 const RULED = '.row, .prow, .facts__row, .stat, .stops li, .growth__row, .day__row';
 function revealAll(scope = document) {
   const all = (s) => $$(s, scope).filter((e) => !e.dataset.rv);
@@ -142,16 +145,16 @@ function revealAll(scope = document) {
     el.dataset.rv = '1';
     const nodes = splitLines(el);
     if (reduced) { nodes.forEach((n) => n.parentElement.classList.add('is-open')); return; }
-    gsap.set(nodes, FLIP);
-    const play = () => gsap.to(nodes, { yPercent: 0, rotationX: 0, duration: 1.2, ease: 'expo.out', stagger: 0.09, onComplete: () => nodes.forEach((n) => n.parentElement.classList.add('is-open')) });
+    gsap.set(nodes, WAIT);
+    const play = () => gsap.fromTo(nodes, FLIP, { ...FLAT, duration: 1.2, stagger: 0.09, onComplete: () => nodes.forEach((n) => n.parentElement.classList.add('is-open')) });
     ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: play });
   });
   all('[data-chars]').forEach((el) => {
     el.dataset.rv = '1';
     const chars = splitChars(el); if (reduced) { el.classList.add('is-open'); return; }
-    gsap.set(chars, { ...FLIP, yPercent: 60 });
+    gsap.set(chars, WAIT);
     let line = -1, top = null; const at = chars.map((c) => { const y = c.parentElement.offsetTop; if (y !== top) { top = y; line++; } return line; });
-    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(chars, { yPercent: 0, rotationX: 0, duration: 1.2, ease: 'expo.out', stagger: (i) => at[i] * 0.14 + i * 0.008, onComplete: () => { el.classList.add('is-open'); } }) });
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.fromTo(chars, { ...FLIP, yPercent: 60 }, { ...FLAT, duration: 1.2, stagger: (i) => at[i] * 0.14 + i * 0.008, onComplete: () => { el.classList.add('is-open'); } }) });
   });
   all('[data-scrub]').forEach((el) => {
     el.dataset.rv = '1';
@@ -163,8 +166,8 @@ function revealAll(scope = document) {
   all('[data-fade]').forEach((el) => {
     el.dataset.rv = '1'; if (reduced) return; const delay = +el.dataset.fade || 0;
     if (!el.children.length) {
-      const nodes = splitLines(el); gsap.set(nodes, FLIP);
-      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(nodes, { yPercent: 0, rotationX: 0, duration: 1, ease: 'expo.out', stagger: 0.07, delay, onComplete: () => { el.innerHTML = originals.get(el); } }) });
+      const nodes = splitLines(el); gsap.set(nodes, WAIT);
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.fromTo(nodes, FLIP, { ...FLAT, duration: 1, stagger: 0.07, delay, onComplete: () => { el.innerHTML = originals.get(el); } }) });
     } else {
       gsap.set(el, { clipPath: 'inset(-20% 100% -20% 0%)' });
       ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(el, { clipPath: 'inset(-20% -2% -20% 0%)', duration: 1.2, ease: 'expo.inOut', delay, onComplete: () => { el.style.clipPath = ''; } }) });
@@ -183,7 +186,8 @@ function revealAll(scope = document) {
     gsap.set(el, { clipPath: from });
     ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => {
       const inner = $('img', el);
-      gsap.to(el, { clipPath: to, duration: 1.5, ease: 'expo.inOut', onComplete: () => { el.style.clipPath = 'none'; el.classList.add('is-done'); } });
+      // both ends in full: the browser shortens equal sides, and the shape would then open from one edge
+      gsap.fromTo(el, { clipPath: from }, { clipPath: to, duration: 1.5, ease: 'expo.inOut', onComplete: () => { el.style.clipPath = 'none'; el.classList.add('is-done'); } });
       if (inner) gsap.fromTo(inner, { scale: 1.28 }, { scale: 1, duration: 2, ease: 'expo.out' });
     } });
   });
@@ -192,7 +196,17 @@ function revealAll(scope = document) {
 /* ---------- one smooth light to dark shift, and a light header while a full-screen picture is behind it ---------- */
 function themeShift() {
   let darkAt = 1e9, heroAt = -1; const shown = (q) => $$(q).find((e) => e.getClientRects().length);
-  const set = (l) => { const y = l?.animatedScroll ?? scrollY; root.classList.toggle('is-dark', y >= darkAt); root.classList.toggle('is-hero', y < heroAt); };
+  // the new colour fades in on a sheet behind the content, which costs no restyling; the text changes once, on the way
+  const hosts = $$('.tone'); let dark = false, flip = 0;
+  const tone = (v) => {
+    if (v === dark) return; dark = v; const time = reduced ? 0 : 620;
+    hosts.forEach((h) => {
+      const i = document.createElement('i'); i.classList.toggle('is-night', v); h.append(i);
+      i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time, easing: 'ease-in-out' }).onfinish = () => { while (i.previousSibling) i.previousSibling.remove(); if (!v) i.remove(); }; // the page itself is light
+    });
+    clearTimeout(flip); flip = setTimeout(() => root.classList.toggle('is-dark', v), time * 0.42);
+  };
+  const set = (l) => { const y = l?.animatedScroll ?? scrollY; tone(y >= darkAt); root.classList.toggle('is-hero', y < heroAt); };
   const measure = () => {
     const d = shown('[data-theme-start]') || $('.site-footer'); darkAt = d ? d.getBoundingClientRect().top + scrollY - innerHeight * 0.55 : 1e9;
     const r = shown('.room-hero'); heroAt = shown('.hero') ? innerHeight * 0.3 : r ? r.offsetHeight - 48 : -1; set();
