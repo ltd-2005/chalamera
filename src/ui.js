@@ -30,7 +30,7 @@ export function menu(lenis) {
       $('.menu__close', panel).focus({ preventScroll: true });
     } else {
       lenis?.start(); root.classList.remove('is-menu');
-      gsap.to(items, { opacity: 0, duration: 0.2 * d }); gsap.to(panel, { clipPath: clip(), duration: 0.6 * d, ease: 'expo.inOut', onComplete: () => { panel.hidden = true; } });
+      gsap.to(items, { opacity: 0, duration: 0.2 * d }); gsap.fromTo(panel, { clipPath: 'inset(0px 0px 0px 0px round 10px)' }, { clipPath: clip(), duration: 0.6 * d, ease: 'expo.inOut', onComplete: () => { panel.hidden = true; } });
       btn.focus({ preventScroll: true });
     }
   };

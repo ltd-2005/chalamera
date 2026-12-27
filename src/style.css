@@ -11,7 +11,8 @@
   --shadow: #151412;
   --grain: url('./textures/grain.webp');
   --linen: url('./textures/linen.webp');
-  --bg: var(--paper);
+  --light: var(--paper); /* the page colour before the dark part */
+  --bg: var(--light);
   --fg: var(--ink);
   --rule: color-mix(in srgb, var(--fg) 22%, transparent);
   --m: clamp(18px, 4.1667vw, 72px);
@@ -21,7 +22,7 @@
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
 :root.is-dark { --bg: var(--dark); --fg: var(--dark-ink); --hl: #EE7A5E; --shadow: #7A2A1A; }
-html { background: var(--bg); transition: background-color .7s var(--ease); }
+html { background: var(--bg); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { color-scheme: light; }
@@ -29,14 +30,19 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
   font-family: var(--sans); font-size: 15px; line-height: 1.45; letter-spacing: -.01em;
-  background: var(--grain) 0 0 / 220px, var(--linen) 0 0 / 360px, var(--bg); color: var(--fg);
-  transition: background-color .7s var(--ease), color .7s var(--ease);
+  position: relative; isolation: isolate; background: var(--light); color: var(--fg);
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 em, i { font-style: normal; }
+
+/* ---------- light to dark: a sheet of the new colour fades in behind the content (themeShift in main.js). A colour transition on
+   the root would restyle every element on every frame. The paper texture lies over the sheets and never changes. ---------- */
+.tone { position: absolute; inset: 0; z-index: -2; overflow: clip; pointer-events: none; }
+.tone i { display: block; position: sticky; top: 0; height: 100vh; margin-bottom: -100vh; background: var(--light); will-change: opacity; } .tone i.is-night { background: var(--dark); }
+.tone::after { content: ''; position: absolute; inset: 0; background: var(--grain) 0 0 / 220px, var(--linen) 0 0 / 360px; }
 
 /* ---------- background textures: a layer behind the content that fades in and out at its edges ---------- */
 main { position: relative; z-index: 0; }
@@ -70,7 +76,7 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 /* ---------- split lines: masks have room around the glyphs ---------- */
 .lm { display: block; overflow: hidden; padding: .22em .14em; margin: -.22em -.14em; }
 .lm.is-open { overflow: visible; }
-.li { display: block; } .lm:not(.is-open) > .li { will-change: transform; }
+.li { display: block; }
 [data-lines] { visibility: hidden; }
 [data-lines].is-split { visibility: visible; }
 .no-js [data-lines] { visibility: visible; }
@@ -156,7 +162,7 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 /* ---------- hero: a full-screen valley the page slides over ---------- */
 .hero { position: sticky; top: 0; z-index: 0; height: 100svh; }
 /* a hair under opaque: Chrome trims a canvas behind a fully opaque layer and can draw the rest out of place */
-.page { position: relative; z-index: 1; background: var(--grain) 0 0 / 220px, var(--linen) 0 0 / 360px, color-mix(in srgb, var(--bg) 99.4%, transparent); transition: background-color .7s var(--ease); }
+.page { position: relative; z-index: 1; background: color-mix(in srgb, var(--light) 99.4%, transparent); }
 .hero__stage { position: absolute; inset: 0; overflow: hidden; background: #24324a; color: #F6F2EA; }
 .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -329,7 +335,7 @@ b, .b { font-weight: 640; } .hl { color: var(--hl); transition: color .7s var(--
 [data-chars] { visibility: hidden; }
 [data-chars].is-split { visibility: visible; }
 .cw { display: inline-block; overflow: hidden; padding: .22em .14em; margin: -.22em -.14em; vertical-align: top; }
-.cw .ci { display: inline-block; will-change: transform; }
+.cw .ci { display: inline-block; }
 [data-chars].is-open .cw { overflow: visible; }
 .cover__mark { color: transparent; }
 
@@ -468,7 +474,7 @@ html.is-viewing .cursor { z-index: 170; }
 @media (max-width: 700px) { .next__p { display: none; } }
 
 /* ---------- gallery wall ---------- */
-body[data-page='gallery'] { --bg: #fff; } :root.is-dark body[data-page='gallery'] { --bg: var(--dark); }
+body[data-page='gallery'] { --light: #fff; --bg: #fff; } :root.is-dark body[data-page='gallery'] { --bg: var(--dark); }
 .page-head--mid { text-align: center; } .page-head--mid .page-head__t { max-width: 15ch; margin-inline: auto; font-size: clamp(36px, 6vw, 110px); }
 .filter { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; padding-inline: var(--m); margin-bottom: clamp(36px, 5vw, 72px); font-size: 15px; }
 .filter button { padding: 8px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 0% 1px no-repeat; transition: background-size .45s var(--ease); } .filter button:hover, .filter button[aria-pressed='true'] { background-size: 100% 1px; }

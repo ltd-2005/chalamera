@@ -35,3 +35,5 @@ Live link: https://ltd-2005.github.io/chalamera/.
 - `public/sw.js` keeps photos, textures and fonts on the visitor's disk. A photo replaced under the same name can show its old copy once within a day; raise `CACHE` there to avoid that.
 - `vite.config.js` lists the modules each page starts with (`FIRST`), so they load together with the main script.
 - Scroll: Lenis runs first on GSAP's ticker. While it glides, listeners read `lenis.animatedScroll`, never `scrollY`, which would force a layout.
+- Light to dark: `themeShift` fades one sheet of colour (`.tone`) behind the content and flips the text once. Do not put a colour transition on `html`, `body` or `.page`: it restyles every element on every frame.
+- Clip tweens use `fromTo` with all four sides written out. The browser shortens equal sides, and a shape would then open from one edge.

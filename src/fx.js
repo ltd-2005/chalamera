@@ -12,9 +12,9 @@ export function pointerFx(lenis) {
   const cur = $('.cursor'); if (!cur || !fine()) return;
   const over = (t) => cur.classList.toggle('is-view', !!t?.closest?.('[data-view]:not(:disabled)'));
   window.addEventListener('pointermove', (e) => {
+    const ph = e.target.closest?.('.ph'), r = ph?.getBoundingClientRect(); // measured before anything is written
     cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-    const ph = e.target.closest?.('.ph');
-    if (ph) { const r = ph.getBoundingClientRect(); ph.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); ph.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }
+    if (ph) { ph.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); ph.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }
   }, { passive: true });
   document.addEventListener('pointerover', (e) => over(e.target));
   // the page can scroll away under a still pointer, so the ring checks what is really below it

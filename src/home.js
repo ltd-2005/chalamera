@@ -96,7 +96,7 @@ function initStrips(gsap, reduced) {
     line.textContent = STRIPS[active].line; pos.textContent = `(${pad(active + 1)}/${pad(strips.length)})`;
     const chars = $$('.ci', title); const seen = active; const opened = () => { if (seen === active) { $$('.cw', title).forEach((w) => { w.style.overflow = 'visible'; }); } };
     if (reduced) { opened(); return; }
-    gsap.fromTo(chars, { yPercent: 60, rotationX: -96, transformPerspective: 900, transformOrigin: '50% 100%' }, { yPercent: 0, rotationX: 0, duration: 0.9, ease: 'expo.out', stagger: 0.02, onComplete: opened });
+    gsap.fromTo(chars, { yPercent: 60, rotationX: -96, transformPerspective: 900, transformOrigin: '50% 100%' }, { yPercent: 0, rotationX: 0, duration: 0.9, ease: 'expo.out', stagger: 0.02, clearProps: 'transform,transformOrigin', onComplete: opened });
     gsap.fromTo(line, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' });
   }
   let timer; const auto = () => { clearInterval(timer); if (!reduced) timer = setInterval(() => set(active + 1), 5200); };
@@ -111,8 +111,9 @@ function initStrips(gsap, reduced) {
 // plays when the cover, or the entry gate, lifts
 export function enterHero() {
   if (!heroParts || !G) return; const { chars, pick, rest, reduced } = heroParts; if (reduced) return;
-  const flakes = $('.hero__snow'); if (flakes) snow(flakes, G, { stars: false, amount: 0.7, active: () => scrollY < innerHeight * 1.1 }); const o = { v: 0 }; G.to(o, { v: 1, duration: 2.6, ease: 'power1.inOut', onUpdate: () => heroParts.photo?.clear(o.v) });
-  G.to(chars, { yPercent: 0, rotationX: 0, duration: 1.4, ease: 'expo.out', stagger: 0.03, delay: 0.35, onComplete: () => $$('.hero__title .lm').forEach((m) => m.classList.add('is-open')) });
+  const seen = $('.hero').classList; // reading scrollY here would force a layout on every frame
+  const flakes = $('.hero__snow'); if (flakes) snow(flakes, G, { stars: false, amount: 0.7, active: () => !seen.contains('is-covered') }); const o = { v: 0 }; G.to(o, { v: 1, duration: 2.6, ease: 'power1.inOut', onUpdate: () => heroParts.photo?.clear(o.v) });
+  G.to(chars, { yPercent: 0, rotationX: 0, duration: 1.4, ease: 'expo.out', stagger: 0.03, delay: 0.35, clearProps: 'transform,transformOrigin', onComplete: () => $$('.hero__title .lm').forEach((m) => m.classList.add('is-open')) });
   G.to(rest, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', stagger: 0.12, delay: 0.8, clearProps: 'clipPath' });
   G.to(pick, { clipPath: 'inset(-20% -20% -20% -20%)', duration: 1.4, ease: 'expo.inOut', delay: 0.7, clearProps: 'clipPath' });
 }
